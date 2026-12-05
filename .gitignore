@@ -38,8 +38,8 @@ bower_components
 # Compiled binary addons (https://nodejs.org/api/addons.html)
 build/Release
 
-# Dependency directories
-node_modules/
+# Dependency directories (no trailing slash so symlinked node_modules is also ignored)
+node_modules
 jspm_packages/
 .npm-cache/
 
@@ -62,16 +62,8 @@ web_modules/
 .rts2_cache_*/
 .pye_cache_*/
 
-# directory templates for services
-.env.development.local
-.env.test.local
-.env.write_file.local
-.env.production.local
-
-# Serverless Webpack service states with local stage
+# Serverless Webpack / bundler caches
 .webpack/
-
-# Bundler caches
 .parcel-cache
 .cache
 .vite
@@ -100,15 +92,14 @@ out/
 ehthumbs.db
 Thumbs.db
 
+# Environment variables & local secrets
 .env
-.env.local
-.env.*.local
-.env.production
-.env.development
+.env.*
+!.env.example
 .envrc
-
-# Astro & EmDash local runtime / secrets
 .dev.vars
+
+# Astro, EmDash & Cloudflare Workers local runtime
 .astro/
 .emdash/
 .wrangler/
