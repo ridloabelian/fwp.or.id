@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
-import { financialPublications } from '../data/publications';
+import { publicDocuments, financialPublications } from '../data/publications';
 import { regulationsList } from '../data/regulations';
 import { members, aboutData } from '../data/about';
 
@@ -22,7 +22,7 @@ const regionBreakdown = [...regionCountsMap.entries()]
 
 <BaseLayout
   title="Transparansi, Publikasi Audit &amp; Regulasi Wakaf"
-  description="Arsip keterbukaan laporan keuangan wakaf produktif, kompilasi regulasi perwakafan nasional, dan sebaran geografis 49 nazhir anggota FWP."
+  description="Dokumen tata kelola yang tersedia publik, arsip laporan terbatas melalui permohonan resmi, kompilasi regulasi perwakafan nasional, dan sebaran 49 nazhir anggota FWP."
   breadcrumbs={[
     { name: 'Beranda', url: 'https://fwp.or.id/' },
     { name: 'Transparansi', url: 'https://fwp.or.id/transparansi' },
@@ -31,14 +31,14 @@ const regionBreakdown = [...regionCountsMap.entries()]
   <PageHero
     eyebrow="Akuntabilitas &amp; Tata Kelola"
     title="Transparansi &amp; Regulasi Wakaf"
-    description="Komitmen akuntabilitas pengelolaan dana publik, landasan hukum perwakafan nasional, serta pemetaan distribusi lembaga nazhir anggota FWP."
+    description="Komitmen akuntabilitas pengelolaan dana publik, dokumen kelembagaan yang tersedia langsung, landasan hukum perwakafan nasional, serta pemetaan distribusi lembaga nazhir anggota FWP."
     breadcrumbs={[{ label: 'Transparansi' }]}
     compact={true}
   />
 
   <section class="section">
     <div class="container">
-      <div class="fwp-card media-split" style="margin-bottom: 48px; align-items: center;">
+      <div class="fwp-card media-split" style="margin-bottom: 56px; align-items: center;">
         <div>
           <div class="eyebrow-pill" style="margin-bottom: 12px;">Tata Kelola &amp; Kepatuhan Nasional</div>
           <h2 style="font-size: 1.55rem; margin-bottom: 10px;">
@@ -62,17 +62,56 @@ const regionBreakdown = [...regionCountsMap.entries()]
         </figure>
       </div>
 
-      <!-- Financial Publications -->
+      <!-- 1. Publicly Available Documents & Policies -->
       <div class="section-heading--left" style="margin-bottom: 24px;">
-        <div class="eyebrow-pill">Pelaporan Berkala</div>
-        <h2>Publikasi &amp; Laporan Keuangan</h2>
-        <p>Dokumen pelaporan keuangan dan distribusi kemaslahatan wakaf produktif.</p>
+        <div class="eyebrow-pill">Akses Terbuka &amp; Terverifikasi</div>
+        <h2>Dokumen &amp; Kebijakan Publik Tersedia</h2>
+        <p>Seluruh rujukan kelembagaan, proposal agenda nasional, skema keanggotaan, dan direktori 49 nazhir yang dapat diakses langsung oleh publik.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 64px;">
+        {publicDocuments.map((doc) => (
+          <article class="fwp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                <span class="news-badge" style="margin-bottom: 0;">{doc.category}</span>
+                <span style="display: inline-flex; padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.74rem; font-weight: 700; background: var(--green-50); color: var(--green-700); border: 1px solid rgba(45, 90, 12, 0.16);">
+                  {doc.availability} &bull; {doc.lastUpdated}
+                </span>
+              </div>
+              <h3 style="font-size: 1.2rem; margin-bottom: 6px;">{doc.title}</h3>
+              <p style="font-size: 0.84rem; font-weight: 700; color: var(--cyan-700); margin-bottom: 10px;">
+                {doc.reference}
+              </p>
+              <p style="font-size: 0.93rem; margin-bottom: 20px;">{doc.description}</p>
+            </div>
+
+            <a
+              href={doc.href}
+              class="btn btn-primary btn-sm"
+              style="width: fit-content;"
+              data-analytics-event="cta_click"
+              data-analytics-label={`public_doc:${doc.id}`}
+            >
+              {doc.actionLabel} &rarr;
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <!-- 2. Restricted Historical / Audited Reports -->
+      <div class="section-heading--left" style="margin-bottom: 24px;">
+        <div class="eyebrow-pill eyebrow-pill--cyan">Arsip Audit &amp; Pelaporan</div>
+        <h2>Arsip Laporan Terbatas (Akses Permohonan Resmi)</h2>
+        <p>Salinan laporan teraudit dan dokumentasi penyaluran historis dapat diakses oleh lembaga berwenang atau calon mitra melalui jalur permohonan resmi ke Sekretariat FWP.</p>
       </div>
 
       <div class="grid-3" style="margin-bottom: 64px;">
         {financialPublications.map((doc) => {
           const requestHref = `mailto:${aboutData.contact.email}?subject=${encodeURIComponent(
             `Permohonan Akses Salinan: ${doc.title}`,
+          )}&body=${encodeURIComponent(
+            `Assalamu'alaikum Sekretariat FWP,\n\nKami bermaksud mengajukan permohonan akses salinan dokumen:\n- Judul: ${doc.title}\n- Tahun: ${doc.year}\n\nNama Lembaga/Institusi:\nNama PIC:\nKeperluan:\n\nTerima kasih.`,
           )}`;
           return (
             <article class="fwp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
@@ -83,8 +122,12 @@ const regionBreakdown = [...regionCountsMap.entries()]
                     {doc.size}
                   </span>
                 </div>
+                <span style="display: inline-flex; padding: 4px 10px; border-radius: var(--radius-full); font-size: 0.74rem; font-weight: 700; background: var(--cyan-50); color: var(--cyan-700); border: 1px solid rgba(8, 123, 146, 0.16); margin-bottom: 10px;">
+                  {doc.accessLabel}
+                </span>
                 <h3 style="font-size: 1.15rem; margin-bottom: 8px;">{doc.title}</h3>
-                <p style="font-size: 0.84rem; color: var(--ink-muted); margin-bottom: 16px;">
+                <p style="font-size: 0.88rem; margin-bottom: 10px;">{doc.summary}</p>
+                <p style="font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 18px;">
                   Sumber: {doc.source} &bull; Diperbarui {doc.lastUpdated}
                 </p>
               </div>
@@ -95,14 +138,29 @@ const regionBreakdown = [...regionCountsMap.entries()]
                   target="_blank"
                   rel="noopener noreferrer"
                   class="btn btn-primary btn-sm"
+                  style="width: 100%;"
                 >
-                  Unduh Dokumen PDF
+                  Unduh Dokumen PDF &rarr;
                 </a>
               ) : (
-                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--surface-mist);">
-                  <span class="badge-soon" style="margin-left: 0;">Arsip Segera Tersedia</span>
-                  <a href={requestHref} class="news-card__read" style="font-size: 0.84rem;">
-                    Minta via Sekretariat &rarr;
+                <div style="padding-top: 12px; border-top: 1px solid var(--surface-mist);">
+                  <a
+                    href={requestHref}
+                    class="btn btn-primary btn-sm"
+                    style="width: 100%;"
+                    data-analytics-event="outbound_click"
+                    data-analytics-label={`request_archive_email:${doc.id}`}
+                  >
+                    Ajukan Salinan via Email &rarr;
+                  </a>
+                  <a
+                    href="/layanan-bisnis#ajukan-kemitraan"
+                    class="news-card__read"
+                    style="font-size: 0.84rem; justify-content: center; width: 100%; margin-top: 10px;"
+                    data-analytics-event="cta_click"
+                    data-analytics-label={`request_archive_form:${doc.id}`}
+                  >
+                    Atau Ajukan via Form Kemitraan &rarr;
                   </a>
                 </div>
               )}
@@ -158,19 +216,68 @@ const regionBreakdown = [...regionCountsMap.entries()]
 
       <div class="grid-2">
         {regulationsList.map((reg) => (
-          <article class="fwp-card">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
-              <span class="news-badge" style="margin-bottom: 0;">{reg.type}</span>
-              <span style="font-size: 0.78rem; color: var(--ink-muted);">Terbit {reg.lastUpdated}</span>
+          <article class="fwp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+                <span class="news-badge" style="margin-bottom: 0;">{reg.type}</span>
+                <span style="font-size: 0.78rem; color: var(--ink-muted);">Terbit {reg.lastUpdated}</span>
+              </div>
+              <h3 style="font-size: 1.15rem; margin-bottom: 8px;">{reg.title}</h3>
+              <p style="font-size: 0.94rem; margin-bottom: 12px;">{reg.desc}</p>
+              <div style="font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 6px;">
+                <strong>Otoritas Penerbit:</strong> {reg.source}
+              </div>
+              <div style="font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 16px;">
+                <strong>Rujukan Resmi:</strong> {reg.referenceLabel}
+              </div>
             </div>
-            <h3 style="font-size: 1.15rem; margin-bottom: 8px;">{reg.title}</h3>
-            <p style="font-size: 0.94rem; margin-bottom: 10px;">{reg.desc}</p>
-            <div style="font-size: 0.8rem; color: var(--ink-muted);">
-              Otoritas Penerbit: {reg.source}
-            </div>
+            <a
+              href={reg.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="news-card__read"
+              data-analytics-event="outbound_click"
+              data-analytics-label={`regulation:${reg.id}`}
+            >
+              Buka Naskah Resmi &nearr;
+            </a>
           </article>
         ))}
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-analytics-event]') : null;
+      if (!target) return;
+      const eventName = target.getAttribute('data-analytics-event');
+      const label = target.getAttribute('data-analytics-label') || '';
+      const rawHref = target.getAttribute('href') || '';
+      if (!eventName) return;
+
+      let safeHref = null;
+      if (rawHref.startsWith('mailto:')) {
+        safeHref = 'mailto:redacted';
+      } else if (rawHref) {
+        safeHref = rawHref.split(/[?#]/)[0] || null;
+      }
+
+      try {
+        const payload = JSON.stringify({
+          event: eventName,
+          pagePath: window.location.pathname,
+          targetHref: safeHref,
+          label,
+        });
+        if (typeof navigator.sendBeacon === 'function') {
+          navigator.sendBeacon('/api/analytics/event', new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+        }
+      } catch {
+        // Non-blocking analytics
+      }
+    });
+  })();
+</script>

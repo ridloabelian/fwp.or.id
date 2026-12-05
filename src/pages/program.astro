@@ -30,34 +30,46 @@ import { programs as nazhirPrograms } from '../data/about';
       </div>
 
       <div class="grid-2" style="margin-bottom: 64px;">
-        {programsData.map((program) => {
-          const href = program.ctaLink === '#' ? '#program-lapangan' : program.ctaLink;
-          return (
-            <div class="fwp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
-              <div>
-                <div class="card-media-top">
-                  <img src={program.imageUrl} alt={program.imageAlt} loading="lazy" />
-                  <span class="illustration-pill">{program.imageLabel}</span>
-                </div>
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
-                  <span class="news-badge" style="margin-bottom: 0;">{program.source}</span>
-                  <span style="font-size: 0.78rem; color: var(--ink-muted);">Pembaruan {program.lastUpdated}</span>
-                </div>
-                <h3>{program.title}</h3>
-                <p style="font-size: 0.95rem;">{program.description}</p>
+        {programsData.map((program) => (
+          <article class="fwp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div class="card-media-top">
+                <img src={program.imageUrl} alt={program.imageAlt} loading="lazy" />
+                <span class="illustration-pill">{program.imageLabel}</span>
               </div>
-              <a
-                href={href}
-                target={program.isExternal ? '_blank' : undefined}
-                rel={program.isExternal ? 'noopener noreferrer' : undefined}
-                class="btn btn-outline btn-sm"
-                style="width: fit-content;"
-              >
-                {program.ctaText} &rarr;
-              </a>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+                <span class="news-badge" style="margin-bottom: 0;">{program.source}</span>
+                <span style="font-size: 0.78rem; color: var(--ink-muted);">Pembaruan {program.lastUpdated}</span>
+              </div>
+              <h3>{program.title}</h3>
+              <p style="font-size: 0.95rem;">{program.description}</p>
             </div>
-          );
-        })}
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px;">
+              <a
+                href={`/program/${program.id}`}
+                class="btn btn-primary btn-sm"
+                data-analytics-event="cta_click"
+                data-analytics-label={`program_detail:${program.id}`}
+              >
+                Pelajari Detail Program &rarr;
+              </a>
+              {program.isExternal && (
+                <a
+                  href={program.ctaLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="news-badge"
+                  style="margin-bottom: 0; padding: 7px 12px; background: var(--cyan-50); color: var(--cyan-700); border: 1px solid rgba(8, 123, 146, 0.2);"
+                  data-analytics-event="outbound_click"
+                  data-analytics-label={`program_external:${program.id}`}
+                >
+                  {program.ctaText} &nearr;
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
       </div>
 
       <div id="program-lapangan" class="section-heading">
@@ -90,3 +102,30 @@ import { programs as nazhirPrograms } from '../data/about';
     </div>
   </section>
 </BaseLayout>
+
+<script is:inline>
+  (() => {
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-analytics-event]') : null;
+      if (!target) return;
+      const eventName = target.getAttribute('data-analytics-event');
+      const label = target.getAttribute('data-analytics-label') || '';
+      const rawHref = target.getAttribute('href') || '';
+      if (!eventName) return;
+
+      try {
+        const payload = JSON.stringify({
+          event: eventName,
+          pagePath: window.location.pathname,
+          targetHref: rawHref ? rawHref.split(/[?#]/)[0] : null,
+          label,
+        });
+        if (typeof navigator.sendBeacon === 'function') {
+          navigator.sendBeacon('/api/analytics/event', new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+        }
+      } catch {
+        // Non-blocking analytics
+      }
+    });
+  })();
+</script>

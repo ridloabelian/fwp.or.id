@@ -1,34 +1,42 @@
 export const regulationsList = [
-  { 
+  {
     id: 'uu-41-2004',
-    type: 'Undang-Undang', 
-    title: 'UU No. 41 Tahun 2004 tentang Wakaf', 
-    desc: 'Regulasi dasar yang mengatur pengelolaan aset wakaf secara legal di Indonesia.',
+    type: 'Undang-Undang',
+    title: 'UU No. 41 Tahun 2004 tentang Wakaf',
+    desc: 'Regulasi dasar yang mengatur pengelolaan harta benda wakaf bergerak dan tidak bergerak secara produktif serta amanat pembentukan BWI.',
     source: 'Kementerian Hukum & HAM / DPR RI',
-    lastUpdated: '2004'
+    referenceLabel: 'JDIH BPK RI — Lembaran Negara RI Tahun 2004 No. 159',
+    sourceUrl: 'https://peraturan.bpk.go.id/Details/40788/uu-no-41-tahun-2004',
+    lastUpdated: '2004',
   },
-  { 
+  {
     id: 'pp-42-2006',
-    type: 'Peraturan Pemerintah', 
-    title: 'PP No. 42 Tahun 2006', 
-    desc: 'Petunjuk Pelaksana atas Undang-Undang Nomor 41 Tahun 2004 Tentang Wakaf.',
+    type: 'Peraturan Pemerintah',
+    title: 'PP No. 42 Tahun 2006',
+    desc: 'Petunjuk Pelaksana atas Undang-Undang Nomor 41 Tahun 2004 tentang Wakaf termasuk tata kelola nazhir dan wakaf uang melalui LKS-PWU.',
     source: 'Pemerintah Republik Indonesia',
-    lastUpdated: '2006'
+    referenceLabel: 'JDIH BPK RI — Lembaran Negara RI Tahun 2006 No. 105',
+    sourceUrl: 'https://peraturan.bpk.go.id/Details/49182/pp-no-42-tahun-2006',
+    lastUpdated: '2006',
   },
-  { 
+  {
     id: 'per-bwi-sertifikasi',
-    type: 'Peraturan BWI', 
-    title: 'Peraturan BWI tentang Sertifikasi Nazhir', 
-    desc: 'Standar kompetensi dan kelembagaan nazhir yang diterbitkan Badan Wakaf Indonesia.',
+    type: 'Peraturan BWI',
+    title: 'Peraturan BWI tentang Pendaftaran & Sertifikasi Nazhir',
+    desc: 'Standar kompetensi, tata cara pendaftaran STBPN, serta pedoman pengelolaan dan pengembangan harta benda wakaf oleh Badan Wakaf Indonesia.',
     source: 'Badan Wakaf Indonesia',
-    lastUpdated: '2021'
+    referenceLabel: 'Portal Regulasi Resmi Badan Wakaf Indonesia (BWI)',
+    sourceUrl: 'https://www.bwi.go.id/regulasi/',
+    lastUpdated: '2021',
   },
-  { 
+  {
     id: 'fatwa-mui-uang',
-    type: 'Fatwa MUI', 
-    title: 'Fatwa MUI tentang Wakaf Uang', 
-    desc: 'Landasan kepatuhan syariah atas mekanisme pengumpulan dan investasi Wakaf Uang tunai.',
+    type: 'Fatwa MUI',
+    title: 'Fatwa MUI tentang Wakaf Uang',
+    desc: 'Landasan kepatuhan syariah atas kebolehan (jawaz) wakaf uang tunai serta kewajiban menjaga keutuhan nilai pokok wakaf.',
     source: 'Majelis Ulama Indonesia',
-    lastUpdated: '2002'
-  }
+    referenceLabel: 'Komisi Fatwa MUI (11 Mei 2002) via Portal Resmi BWI',
+    sourceUrl: 'https://www.bwi.go.id/3636/2019/09/17/fatwa-mui-tentang-wakaf-uang/',
+    lastUpdated: '2002',
+  },
 ];

@@ -1,19 +1,58 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
+import PartnershipInquiryForm from '../components/PartnershipInquiryForm.jsx';
 import { prospectusProjects } from '../data/projects';
 import { aboutData } from '../data/about';
+
+const selectedProject = Astro.url.searchParams.get('proyek')?.trim() ?? '';
+const selectedModel = Astro.url.searchParams.get('model')?.trim() ?? '';
 
 const STATUS_BADGE: Record<string, { bg: string; color: string }> = {
   Onboarding: { bg: 'var(--cyan-50)', color: 'var(--cyan-700)' },
   'Due Diligence': { bg: 'var(--gold-50)', color: '#7c5c06' },
   Funding: { bg: 'var(--green-50)', color: 'var(--green-700)' },
 };
+
+const COLLABORATION_MODELS = [
+  {
+    code: 'Skema 01',
+    title: 'Co-funding Prospektus',
+    badgeClass: 'news-badge',
+    description:
+      'Pembiayaan bersama atau sindikasi pada proyek wakaf produktif terkurasi di sektor layanan kesehatan, agrobisnis, dan infrastruktur sosial berimbal hasil terukur.',
+    partners: 'Investor sosial, lembaga keuangan syariah, filantropi institusional',
+  },
+  {
+    code: 'Skema 02',
+    title: 'CSR & Pembiayaan Syariah',
+    badgeClass: 'news-badge',
+    description:
+      'Penyaluran dana tanggung jawab sosial perusahaan (CSR), instrumen Cash Waqf Linked Sukuk (CWLS), maupun wakaf temporer berbasis kemaslahatan berkelanjutan.',
+    partners: 'Korporasi, BUMN, perbankan syariah, fintech syariah',
+  },
+  {
+    code: 'Skema 03',
+    title: 'Riset & Inkubasi Nazhir',
+    badgeClass: 'news-badge',
+    description:
+      'Kolaborasi riset dampak wakaf, penyusunan kajian kebijakan, serta pendampingan laboratorium bisnis dan peningkatan kompetensi SKKNI Nazhir di daerah.',
+    partners: 'Perguruan tinggi, lembaga riset, konsultan & lembaga pelatihan',
+  },
+  {
+    code: 'Skema 04',
+    title: 'Kemitraan Forum / Event',
+    badgeClass: 'news-badge',
+    description:
+      'Kemitraan strategis dan sponsorship penyelenggaraan Waqf Leaders Summit 2026, Rakornas FWP, forum konsolidasi regulator, serta kampanye literasi wakaf nasional.',
+    partners: 'Mitra strategis nasional, media, asosiasi industri syariah',
+  },
+];
 ---
 
 <BaseLayout
   title="Layanan Bisnis &amp; Prospektus Investasi Wakaf"
-  description="Business matching proyek wakaf produktif, kurasi prospektus sektor kesehatan &amp; agrobisnis, serta fasilitasi pembiayaan syariah bersama FWP."
+  description="Business matching proyek wakaf produktif, model kolaborasi strategis, kurasi prospektus sektor kesehatan &amp; agrobisnis, serta pengajuan kemitraan bersama FWP."
   breadcrumbs={[
     { name: 'Beranda', url: 'https://fwp.or.id/' },
     { name: 'Layanan Bisnis', url: 'https://fwp.or.id/layanan-bisnis' },
@@ -22,10 +61,24 @@ const STATUS_BADGE: Record<string, { bg: string; color: string }> = {
   <PageHero
     eyebrow="Business Matching &amp; Kurasi Aset"
     title="Layanan Bisnis &amp; Prospektus Wakaf"
-    description="Menjembatani proyek strategis lembaga nazhir anggota dengan investor sosial, lembaga keuangan syariah, serta fasilitas pembiayaan global."
+    description="Menjembatani proyek strategis lembaga nazhir anggota dengan investor sosial, korporasi mitra CSR, lembaga keuangan syariah, serta fasilitas pembiayaan global."
     breadcrumbs={[{ label: 'Layanan Bisnis' }]}
     compact={true}
-  />
+  >
+    <div class="page-hero__actions">
+      <a
+        href="#ajukan-kemitraan"
+        class="btn btn-accent"
+        data-analytics-event="cta_click"
+        data-analytics-label="hero_ajukan_kemitraan"
+      >
+        Ajukan Kemitraan Strategis &rarr;
+      </a>
+      <a href="#model-kolaborasi" class="btn btn-outline-light">
+        Lihat Model Kolaborasi
+      </a>
+    </div>
+  </PageHero>
 
   <section class="section">
     <div class="container">
@@ -44,6 +97,7 @@ const STATUS_BADGE: Record<string, { bg: string; color: string }> = {
           const waHref = `https://wa.me/6281389667055?text=${encodeURIComponent(
             `Assalamu'alaikum Sekretariat FWP, kami tertarik menjajaki kemitraan proyek prospektus: ${project.title} (${project.nazhir}).`,
           )}`;
+          const inquiryHref = `?proyek=${encodeURIComponent(project.title)}#ajukan-kemitraan`;
           return (
             <article class="fwp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
               <div>
@@ -91,22 +145,66 @@ const STATUS_BADGE: Record<string, { bg: string; color: string }> = {
                 </p>
               </div>
 
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn-primary btn-sm"
-                style="width: 100%;"
-              >
-                Minta Memo Prospektus &rarr;
-              </a>
+              <div>
+                <a
+                  href={inquiryHref}
+                  class="btn btn-primary btn-sm"
+                  style="width: 100%;"
+                  data-analytics-event="cta_click"
+                  data-analytics-label={`prospektus:${project.id}`}
+                >
+                  Ajukan Kemitraan Proyek Ini &rarr;
+                </a>
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="news-card__read"
+                  style="font-size: 0.84rem; justify-content: center; width: 100%; margin-top: 10px;"
+                  data-analytics-event="outbound_click"
+                  data-analytics-label={`wa-memo:${project.id}`}
+                >
+                  Atau minta memo via WhatsApp &rarr;
+                </a>
+              </div>
             </article>
           );
         })}
       </div>
 
+      <div id="model-kolaborasi" class="section-heading">
+        <div class="eyebrow-pill">Model Kolaborasi Strategis</div>
+        <h2>Empat Jalur Kemitraan Ekosistem FWP</h2>
+        <p>Pilih skema kolaborasi yang paling sesuai dengan mandat institusi, kebutuhan pembiayaan syariah, maupun program dampak organisasi Anda.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 64px;">
+        {COLLABORATION_MODELS.map((model) => (
+          <article class="fwp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+                <span class={model.badgeClass} style="margin-bottom: 0;">{model.code}</span>
+              </div>
+              <h3 style="margin-bottom: 10px;">{model.title}</h3>
+              <p style="font-size: 0.94rem; margin-bottom: 14px;">{model.description}</p>
+              <div style="padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface-canvas); border: 1px solid var(--border-subtle); font-size: 0.84rem; color: var(--ink-secondary); margin-bottom: 18px;">
+                <strong>Mitra Sasaran:</strong> {model.partners}
+              </div>
+            </div>
+            <a
+              href={`?model=${encodeURIComponent(model.title)}#ajukan-kemitraan`}
+              class="news-card__read"
+              data-analytics-event="cta_click"
+              data-analytics-label={`model:${model.title}`}
+            >
+              Ajukan Skema {model.title} &rarr;
+            </a>
+          </article>
+        ))}
+      </div>
+
       <div class="section-heading">
-        <div class="eyebrow-pill eyebrow-pill--cyan">Skema Kolaborasi</div>
+        <div class="eyebrow-pill eyebrow-pill--cyan">Alur Kerja Sama</div>
         <h2>Alur Business Matching FWP</h2>
         <p>Proses terstruktur dari pengajuan kelayakan aset hingga penjajakan pembiayaan sindikasi.</p>
       </div>
@@ -135,7 +233,7 @@ const STATUS_BADGE: Record<string, { bg: string; color: string }> = {
         </div>
       </div>
 
-      <div class="fwp-card media-split" style="margin-bottom: 56px; align-items: center;">
+      <div class="fwp-card media-split" style="align-items: center;">
         <div>
           <div class="eyebrow-pill" style="margin-bottom: 12px;">Tata Kelola Investasi</div>
           <h3 style="font-size: 1.5rem; margin-bottom: 10px;">
@@ -161,21 +259,155 @@ const STATUS_BADGE: Record<string, { bg: string; color: string }> = {
           </figcaption>
         </figure>
       </div>
+    </div>
+  </section>
 
+  <section
+    id="ajukan-kemitraan"
+    class="section section-white"
+    style="border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);"
+  >
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow-pill">Formulir Penjajakan Resmi</div>
+        <h2>Ajukan Kemitraan Strategis</h2>
+        <p>Sampaikan profil institusi dan fokus kolaborasi Anda. Tim FWP akan menerbitkan nomor referensi tindak lanjut secara langsung.</p>
+      </div>
+
+      {selectedProject && (
+        <div
+          style="max-width: 980px; margin: 0 auto 24px; padding: 14px 18px; border-radius: var(--radius-md); background: var(--green-50); border: 1px solid rgba(45, 90, 12, 0.2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;"
+        >
+          <div style="font-size: 0.92rem; color: var(--navy-900);">
+            <strong>Proyek Dipilih:</strong> {selectedProject}
+          </div>
+          <a href="/layanan-bisnis#ajukan-kemitraan" class="news-card__read" style="font-size: 0.84rem;">
+            Ganti / Hapus Pilihan Proyek
+          </a>
+        </div>
+      )}
+
+      <div class="partnership-layout">
+        <div class="fwp-card">
+          <PartnershipInquiryForm
+            client:load
+            defaultProject={selectedProject}
+            defaultModel={selectedModel}
+          />
+        </div>
+
+        <aside style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="fwp-card">
+            <div class="eyebrow-pill eyebrow-pill--cyan" style="margin-bottom: 12px;">
+              Proses Tindak Lanjut
+            </div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 12px;">Setelah Pengajuan Dikirim</h3>
+            <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 0.92rem; color: var(--ink-secondary);">
+              <li>
+                <strong>1. Kode Referensi Otomatis:</strong> Sistem menerbitkan nomor pelacakan <code>MITRA-2026-XXXX</code> untuk arsip institusi Anda.
+              </li>
+              <li>
+                <strong>2. Kurasi Bidang Kolaborasi &amp; UMI:</strong> Peninjauan awal kesesuaian skema syariah, sektor, dan nazhir pelaksana dalam 2&times;24 jam kerja.
+              </li>
+              <li>
+                <strong>3. Penjadwalan Audiensi / Memo:</strong> Tim sekretariat menjadwalkan pertemuan teknis atau pengiriman memo prospektus lengkap.
+              </li>
+            </ul>
+          </div>
+
+          <div class="fwp-card" style="background: var(--navy-800); color: #ffffff;">
+            <h3 style="color: var(--green-400); margin-bottom: 10px;">Sekretariat &amp; UMI FWP</h3>
+            <p style="color: rgba(255,255,255,0.84); font-size: 0.92rem; margin-bottom: 14px;">
+              Untuk pengiriman proposal langsung atau diskusi jadwal audiensi pimpinan lembaga:
+            </p>
+            <div style="font-size: 0.9rem; color: rgba(255,255,255,0.9); display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px;">
+              <span><strong>Email:</strong> {aboutData.contact.email}</span>
+              <span><strong>WhatsApp:</strong> {aboutData.contact.phone}</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <a
+                href={`mailto:${aboutData.contact.email}?subject=${encodeURIComponent('Pengajuan Kemitraan Strategis FWP')}`}
+                class="btn btn-accent btn-sm"
+                data-analytics-event="outbound_click"
+                data-analytics-label="sidebar_mailto_partnership"
+              >
+                Kirim Email Resmi
+              </a>
+              <a href="/program/cwls" class="btn btn-outline-light btn-sm">
+                Pelajari Skema CWLS
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
       <div class="cta-banner">
         <div>
-          <h2>Diskusikan Kemitraan Proyek Bersama Tim FWP</h2>
-          <p>Kirim ringkasan inisiatif ke {aboutData.contact.email} atau konsultasi langsung melalui WhatsApp Sekretariat ({aboutData.contact.phone}).</p>
+          <h2>Ingin Menjelajahi Skema Instrumen Nasional &amp; Global?</h2>
+          <p>Pelajari program Inkubasi Wakaf Produktif, Kota Wakaf, CWLS, dan fasilitasi APIF-IsDB bersama jaringan 49 nazhir anggota FWP.</p>
         </div>
         <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <a href={`mailto:${aboutData.contact.email}`} class="btn btn-accent">
-            Kirim Proposal Proyek
+          <a href="/program" class="btn btn-accent">
+            Lihat Program Strategis
           </a>
-          <a href="/program" class="btn btn-outline-light">
-            Lihat Skema CWLS &amp; APIF
+          <a href="/pusat-nazhir" class="btn btn-outline-light">
+            Direktori 49 Nazhir
           </a>
         </div>
       </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .partnership-layout {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .partnership-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('[data-analytics-event]') : null;
+      if (!target) return;
+      const eventName = target.getAttribute('data-analytics-event');
+      const label = target.getAttribute('data-analytics-label') || '';
+      const rawHref = target.getAttribute('href') || '';
+      if (!eventName) return;
+
+      let safeHref = null;
+      if (rawHref.startsWith('mailto:')) {
+        safeHref = 'mailto:redacted';
+      } else if (rawHref) {
+        safeHref = rawHref.split(/[?#]/)[0] || null;
+      }
+
+      try {
+        const payload = JSON.stringify({
+          event: eventName,
+          pagePath: window.location.pathname,
+          targetHref: safeHref,
+          label,
+        });
+        if (typeof navigator.sendBeacon === 'function') {
+          navigator.sendBeacon('/api/analytics/event', new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+        }
+      } catch {
+        // Non-blocking analytics
+      }
+    });
+  })();
+</script>

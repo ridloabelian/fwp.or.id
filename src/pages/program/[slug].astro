@@ -1,0 +1,500 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import { programsData } from '../../data/programs';
+import { programs as nazhirPrograms } from '../../data/about';
+import { caseStudies } from '../../data/caseStudies';
+
+export const prerender = false;
+
+interface ProgramPillar {
+  title: string;
+  detail: string;
+}
+
+interface ProgramDetailSpec {
+  tagline: string;
+  strategicOverview: string[];
+  pillars: ProgramPillar[];
+  governance: {
+    targetEntities: string;
+    beneficiaries: string;
+    complianceStandard: string;
+    partnerRole: string;
+  };
+  matchedFieldIds: number[];
+  relatedCaseStudyIds: string[];
+  externalReferenceLabel?: string;
+}
+
+const PROGRAM_DETAILS: Record<string, ProgramDetailSpec> = {
+  inkubasi: {
+    tagline: 'Akselerasi Aset Wakaf Produktif Menjadi Unit Usaha Berkelanjutan',
+    strategicOverview: [
+      'Program Inkubasi Wakaf Produktif dirancang untuk mendampingi lembaga nazhir agar mampu mengubah aset wakaf — baik lahan pertanian, perkebunan, layanan kesehatan, maupun unit ritel UMKM — menjadi entitas bisnis yang sehat secara arus kas dan tetap patuh pada prinsip syariah.',
+      'Melanjutkan kolaborasi FWP sebagai mitra pendamping Program Inkubasi Wakaf Produktif Kementerian Agama sejak 2021, program ini menyatukan kurasi kelayakan usaha, stimulus pendanaan awal, dan replikasi role model di berbagai daerah.',
+    ],
+    pillars: [
+      {
+        title: 'Studi Kelayakan & Model Bisnis',
+        detail: 'Validasi proyeksi arus kas, skema akad pengelolaan, serta mitigasi risiko operasional unit komersial wakaf.',
+      },
+      {
+        title: 'Stimulus & Pembiayaan Produktif',
+        detail: 'Penjajakan blended finance bersama mitra filantropi, perbankan syariah, maupun skema wakaf uang temporer.',
+      },
+      {
+        title: 'Pendampingan Operasional Nazhir',
+        detail: 'Penguatan kapasitas manajemen usaha, tata kelola keuangan, serta standar akuntabilitas pelaporan nazhir.',
+      },
+      {
+        title: 'Replikasi Role Model Daerah',
+        detail: 'Dokumentasi model berhasil agar dapat direplikasi nazhir anggota lain sesuai potensi ekonomi lokal.',
+      },
+    ],
+    governance: {
+      targetEntities: 'Lembaga Nazhir berizin STBPN BWI pengelola aset tanah atau dana wakaf produktif tahap rintisan dan ekspansi.',
+      beneficiaries: 'Petani lokal, pelaku UMKM binaan, santri penghafal Al-Qur’an, serta masyarakat dhuafa sebagai mauquf alaih.',
+      complianceStandard: 'Mengacu UU No. 41 Tahun 2004 tentang Wakaf, prinsip Waqf Core Principles (WCP), dan standar kompetensi SKKNI Nazhir.',
+      partnerRole: 'Mitra korporasi, lembaga keuangan syariah, dan perguruan tinggi berkontribusi melalui co-funding, riset terapan, dan pendampingan bisnis.',
+    },
+    matchedFieldIds: [1, 5, 10, 12, 14],
+    relatedCaseStudyIds: ['kampung-wakaf', 'medikids'],
+  },
+  'kota-wakaf': {
+    tagline: 'Pengembangan Ekosistem Wakaf Terpadu Berbasis Kewilayahan',
+    strategicOverview: [
+      'Pengembangan Kota Wakaf mengonsolidasikan seluruh pemangku kepentingan di tingkat daerah — nazhir lokal, Kantor Wilayah Kementerian Agama, BWI Perwakilan, pemerintah daerah, kampus, dan komunitas usaha — untuk membangun ekosistem wakaf yang terukur.',
+      'Dengan bertumpu pada lima indikator utama Kementerian Agama dan FWP, program ini menghubungkan literasi publik, optimalisasi tanah wakaf, dan gerakan wakaf uang agar manfaat sosial-ekonominya dirasakan langsung oleh warga setempat.',
+    ],
+    pillars: [
+      {
+        title: 'Literasi Wakaf Masif',
+        detail: 'Edukasi terstruktur bagi ASN, akademisi, pelaku usaha, dan masyarakat umum mengenai wakaf produktif.',
+      },
+      {
+        title: 'Kolaborasi Wakaf Tanah & Uang',
+        detail: 'Mengintegrasikan aset tanah wakaf strategis dengan pembiayaan wakaf uang agar lahan tidak terbengkalai.',
+      },
+      {
+        title: 'Gerakan Wakaf Uang Daerah',
+        detail: 'Aktivasi kanal penghimpunan wakaf uang melalui LKS-PWU dan instrumen digital yang mudah dijangkau.',
+      },
+      {
+        title: 'Profesionalisme & Sertifikasi Nazhir',
+        detail: 'Peningkatan kompetensi pengelola wakaf daerah melalui pelatihan dan uji sertifikasi LSP BWI.',
+      },
+      {
+        title: 'Replikasi Role Model Wilayah',
+        detail: 'Penetapan proyek percontohan sektor pangan, pendidikan, air bersih, dan ekonomi kerakyatan per wilayah.',
+      },
+    ],
+    governance: {
+      targetEntities: 'Pengurus FWP wilayah, nazhir lokal berizin BWI, pemerintah daerah, serta institusi pendidikan Islam.',
+      beneficiaries: 'Masyarakat kabupaten/kota binaan pada layanan air bersih, beasiswa, klinik masyarakat, dan pemberdayaan ekonomi lokal.',
+      complianceStandard: 'Penyelarasan regulasi Kemenag–BWI serta evaluasi tata kelola rutin berbasis prinsip Waqf Core Principles.',
+      partnerRole: 'Pemda, kampus, media, dan perbankan syariah berperan sebagai akselerator literasi, riset pemetaan aset, dan penyalur wakaf uang.',
+    },
+    matchedFieldIds: [3, 7, 11, 13],
+    relatedCaseStudyIds: ['kampung-wakaf', 'beasiswa'],
+  },
+  cwls: {
+    tagline: 'Mobilisasi Wakaf Uang melalui Instrumen Surat Berharga Syariah Negara',
+    strategicOverview: [
+      'Cash Waqf Linked Sukuk (CWLS) mempertemukan keamanan instrumen Surat Berharga Syariah Negara (SBSN) dengan misi sosial wakaf uang. Pokok wakaf diinvestasikan pada sukuk negara yang terjamin penuh dan kembali utuh saat jatuh tempo (untuk wakaf temporer), sementara kupon imbal hasilnya dialokasikan ke program sosial produktif.',
+      'FWP bersama para nazhir mitra CWLS dan bank syariah turut mendorong adopsi seri ritel (SWR), private placement korporasi, serta turunan perbankan seperti Cash Waqf Linked Deposit (CWLD) guna membiayai beasiswa, alat kesehatan, dan modal UMKM.',
+    ],
+    pillars: [
+      {
+        title: 'Keamanan Pokok Wakaf Terjaga',
+        detail: 'Dana wakaf ditempatkan pada instrumen negara berperingkat berdaulat sehingga pokok wakaf terlindungi.',
+      },
+      {
+        title: 'Penyaluran Kupon Berdampak Langsung',
+        detail: 'Imbal hasil berkala dialokasikan untuk program kesehatan dhuafa, beasiswa mahasiswa, serta pemberdayaan UMKM.',
+      },
+      {
+        title: 'Akses Wakaf Temporer & Abadi',
+        detail: 'Memberi fleksibilitas bagi wakif individu maupun korporasi untuk berwakaf uang jangka waktu tertentu maupun permanen.',
+      },
+      {
+        title: 'Transparansi & Pelaporan Terukur',
+        detail: 'Nazhir pengelola melaporkan realisasi penyaluran kupon secara berkala kepada BWI, Kemenkeu, dan publik.',
+      },
+    ],
+    governance: {
+      targetEntities: 'Nazhir mitra resmi CWLS BWI, Lembaga Keuangan Syariah Penerima Wakaf Uang (LKS-PWU), korporasi, dan wakif ritel.',
+      beneficiaries: 'Mahasiswa penerima beasiswa (termasuk program FKG UI dan IPB), pasien rumah sakit dhuafa, serta pelaku usaha mikro.',
+      complianceStandard: 'Fatwa MUI tentang Wakaf Uang, Fatwa DSN-MUI terkait CWLS, regulasi SBSN Kementerian Keuangan, dan pengawasan BWI.',
+      partnerRole: 'Perbankan syariah, BUMN, dan institusi keuangan berperan sebagai mitra distribusi LKS-PWU dan wakif korporasi.',
+    },
+    matchedFieldIds: [6, 7, 8, 12],
+    relatedCaseStudyIds: ['beasiswa', 'medikids'],
+    externalReferenceLabel: 'Portal Resmi CWLS Badan Wakaf Indonesia (BWI)',
+  },
+  apif: {
+    tagline: 'Fasilitasi Pembiayaan Internasional Pengembangan Properti Wakaf Strategis',
+    strategicOverview: [
+      'Awqaf Properties Investment Fund (APIF) merupakan fasilitas pembiayaan syariah internasional yang dikelola Islamic Development Bank (IsDB) untuk membantu lembaga pengelola wakaf mengembangkan aset properti bernilai komersial dan sosial tinggi.',
+      'Melalui koordinasi bersama Unit Manajemen Investasi (UMI) FWP dan Badan Wakaf Indonesia, FWP mendampingi nazhir anggota mempersiapkan kelayakan teknis, legalitas aset, dan struktur pembiayaan guna mengakses dukungan APIF-IsDB bagi rumah sakit, klinik utama, serta gedung produktif wakaf.',
+    ],
+    pillars: [
+      {
+        title: 'Kurasi Aset Properti Bankable',
+        detail: 'Seleksi aset tanah wakaf strategis yang memiliki prospek pendapatan komersial berulang jangka panjang.',
+      },
+      {
+        title: 'Penyusunan Studi Kelayakan Internasional',
+        detail: 'Pendampingan dokumen finansial, legal alas hak, dan analisis dampak sosial sesuai standar lembaga multilateral.',
+      },
+      {
+        title: 'Struktur Blended Finance Syariah',
+        detail: 'Integrasi modal wakaf, pembiayaan syariah internasional, dan sindikasi mitra domestik.',
+      },
+      {
+        title: 'Penguatan Tata Kelola UMI FWP',
+        detail: 'Monitoring konstruksi, operasional properti komersial, dan distribusi surplus untuk mauquf alaih.',
+      },
+    ],
+    governance: {
+      targetEntities: 'Nazhir berbadan hukum dan berizin BWI yang memiliki aset tanah strategis di kawasan perkotaan atau pusat layanan publik.',
+      beneficiaries: 'Masyarakat luas pengguna fasilitas kesehatan rumah sakit wakaf, layanan ibu & anak dhuafa, serta pusat ekonomi umat.',
+      complianceStandard: 'Kepatuhan syariah standar IsDB/APIF, UU No. 41/2004, PP No. 42/2006, serta prinsip tata kelola WCP.',
+      partnerRole: 'Lembaga keuangan syariah, investor institusional, dan konsultan teknis berkolaborasi dalam co-financing dan penjaminan mutu.',
+    },
+    matchedFieldIds: [2, 4, 9],
+    relatedCaseStudyIds: ['medikids'],
+  },
+};
+
+const slug = Astro.params.slug ?? '';
+const program = programsData.find((item) => item.id === slug) ?? null;
+
+if (!program) {
+  Astro.response.status = 404;
+}
+
+const detail = program ? PROGRAM_DETAILS[program.id] : null;
+const matchedFieldPrograms = detail
+  ? nazhirPrograms.filter((item) => detail.matchedFieldIds.includes(item.id))
+  : [];
+const relatedStudies = detail
+  ? caseStudies.filter((item) => detail.relatedCaseStudyIds.includes(item.id))
+  : [];
+const otherPrograms = program ? programsData.filter((item) => item.id !== program.id) : [];
+const canonicalUrl = program ? `https://fwp.or.id/program/${program.id}` : undefined;
+---
+
+{program && detail ? (
+  <BaseLayout
+    title={`${program.title} — Program Strategis`}
+    description={`${program.description} Sumber resmi: ${program.source} (${program.lastUpdated}).`}
+    image={program.imageUrl}
+    canonical={canonicalUrl}
+    breadcrumbs={[
+      { name: 'Beranda', url: 'https://fwp.or.id/' },
+      { name: 'Program', url: 'https://fwp.or.id/program' },
+      { name: program.title, url: canonicalUrl! },
+    ]}
+  >
+    <PageHero
+      eyebrow={`Program Strategis • ${program.source}`}
+      title={program.title}
+      description={detail.tagline}
+      breadcrumbs={[
+        { label: 'Program', href: '/program' },
+        { label: program.title },
+      ]}
+      compact={true}
+    >
+      <div class="page-hero__actions">
+        <a
+          href="/layanan-bisnis#ajukan-kemitraan"
+          class="btn btn-accent"
+          data-analytics-event="cta_click"
+          data-analytics-label={`program_hero_cta:${program.id}`}
+        >
+          Ajukan Kemitraan Program &rarr;
+        </a>
+        {program.isExternal && (
+          <a
+            href={program.ctaLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-outline-light"
+            data-analytics-event="outbound_click"
+            data-analytics-label={`program_hero_external:${program.id}`}
+          >
+            {program.ctaText} &nearr;
+          </a>
+        )}
+      </div>
+    </PageHero>
+
+    <section class="section">
+      <div class="container">
+        <div class="fwp-card media-split" style="margin-bottom: 48px; align-items: center;">
+          <div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px;">
+              <span class="news-badge" style="margin-bottom: 0;">{program.source}</span>
+              <span style="font-size: 0.82rem; font-weight: 600; color: var(--ink-muted);">
+                Pembaruan {program.lastUpdated}
+              </span>
+            </div>
+            <h2 style="font-size: clamp(1.45rem, 2.6vw, 2rem); margin-bottom: 14px;">
+              Gambaran Strategis Program
+            </h2>
+            {detail.strategicOverview.map((paragraph) => (
+              <p style="font-size: 0.96rem; line-height: 1.72;">{paragraph}</p>
+            ))}
+
+            {program.isExternal && (
+              <div style="margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-md); background: var(--cyan-50); border: 1px solid rgba(8, 123, 146, 0.2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                <div>
+                  <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan-700);">
+                    Referensi Resmi Eksternal
+                  </div>
+                  <div style="font-size: 0.9rem; font-weight: 700; color: var(--navy-900);">
+                    {detail.externalReferenceLabel ?? program.source}
+                  </div>
+                </div>
+                <a
+                  href={program.ctaLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-primary btn-sm"
+                  data-analytics-event="outbound_click"
+                  data-analytics-label={`program_ref:${program.id}`}
+                >
+                  {program.ctaText} &nearr;
+                </a>
+              </div>
+            )}
+          </div>
+
+          <figure class="doc-photo-card" style="box-shadow: none;">
+            <div class="doc-photo-card__media">
+              <img src={program.imageUrl} alt={program.imageAlt} loading="eager" />
+              <span class="illustration-pill">{program.imageLabel}</span>
+            </div>
+            <figcaption>
+              <strong>{program.title}</strong> — {program.source} ({program.lastUpdated}).
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="section-heading--left" style="margin-bottom: 24px;">
+          <div class="eyebrow-pill">Kerangka Pelaksanaan</div>
+          <h2>Pilar &amp; Tujuan Utama</h2>
+          <p>Komponen kunci pelaksanaan {program.title} untuk menghasilkan dampak terukur dan berkelanjutan.</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 56px;">
+          {detail.pillars.map((pillar, idx) => (
+            <article class="fwp-card">
+              <div style="font-size: 0.78rem; font-weight: 800; color: var(--green-700); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">
+                Pilar 0{idx + 1}
+              </div>
+              <h3 style="font-size: 1.2rem; margin-bottom: 8px;">{pillar.title}</h3>
+              <p style="font-size: 0.94rem; margin-bottom: 0;">{pillar.detail}</p>
+            </article>
+          ))}
+        </div>
+
+        <div class="section-heading--left" style="margin-bottom: 24px;">
+          <div class="eyebrow-pill eyebrow-pill--cyan">Akuntabilitas &amp; Sasaran</div>
+          <h2>Tata Kelola &amp; Penerima Manfaat</h2>
+          <p>Struktur sasaran kelembagaan, kemanfaatan mauquf alaih, dan kepatuhan regulasi program.</p>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 56px;">
+          <div class="fwp-card">
+            <h3 style="font-size: 1.15rem; margin-bottom: 8px;">Lembaga Sasaran</h3>
+            <p style="font-size: 0.94rem; margin-bottom: 0;">{detail.governance.targetEntities}</p>
+          </div>
+          <div class="fwp-card">
+            <h3 style="font-size: 1.15rem; margin-bottom: 8px;">Penerima Manfaat (Mauquf Alaih)</h3>
+            <p style="font-size: 0.94rem; margin-bottom: 0;">{detail.governance.beneficiaries}</p>
+          </div>
+          <div class="fwp-card">
+            <h3 style="font-size: 1.15rem; margin-bottom: 8px;">Standar Kepatuhan &amp; Pengawasan</h3>
+            <p style="font-size: 0.94rem; margin-bottom: 0;">{detail.governance.complianceStandard}</p>
+          </div>
+          <div class="fwp-card">
+            <h3 style="font-size: 1.15rem; margin-bottom: 8px;">Peran Mitra Strategis</h3>
+            <p style="font-size: 0.94rem; margin-bottom: 0;">{detail.governance.partnerRole}</p>
+          </div>
+        </div>
+
+        {matchedFieldPrograms.length > 0 && (
+          <div style="margin-bottom: 56px;">
+            <div class="section-heading--left" style="margin-bottom: 24px;">
+              <div class="eyebrow-pill">Implementasi Anggota FWP</div>
+              <h2>Inisiatif Lapangan Lembaga Nazhir</h2>
+              <p>Contoh program nyata dari jaringan nazhir anggota FWP yang relevan dengan pilar {program.title}.</p>
+            </div>
+
+            <div class="grid-2">
+              {matchedFieldPrograms.map((item) => (
+                <article class="program-card">
+                  <h3 style="font-size: 1.16rem; margin-bottom: 4px;">{item.name}</h3>
+                  <p class="program-pic">PIC: {item.pic}</p>
+                  <p style="font-size: 0.92rem; margin-bottom: 14px;">{item.description}</p>
+                  <div class="program-highlight">
+                    <div style="font-weight: 800; color: var(--navy-900); margin-bottom: 4px;">
+                      Program: {item.program}
+                    </div>
+                    <div style="color: var(--ink-secondary);">{item.programDetail}</div>
+                  </div>
+                  <div class="program-contact">
+                    <p><strong>Kontak:</strong> {item.contact}</p>
+                    <p><strong>Rekening:</strong> {item.account}</p>
+                    {item.website && <p><strong>Website:</strong> {item.website}</p>}
+                    {item.socialMedia && <p><strong>Media Sosial:</strong> {item.socialMedia}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {relatedStudies.length > 0 && (
+          <div style="margin-bottom: 56px;">
+            <div class="section-heading--left" style="margin-bottom: 24px;">
+              <div class="eyebrow-pill eyebrow-pill--cyan">Bukti Dampak</div>
+              <h2>Studi Kasus Terkait</h2>
+              <p>Pembelajaran model implementasi berkelanjutan dari ekosistem Forum Wakaf Produktif.</p>
+            </div>
+
+            <div class="grid-2">
+              {relatedStudies.map((study) => (
+                <article class="fwp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                  <div>
+                    <div class="card-media-top">
+                      <img src={study.imageUrl} alt={study.imageAlt} loading="lazy" />
+                      <span class="illustration-pill">{study.imageLabel || 'Studi Kasus'}</span>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+                      <span class="news-badge" style="margin-bottom: 0;">{study.source}</span>
+                      <span style="font-size: 0.78rem; color: var(--ink-muted);">Data {study.lastUpdated}</span>
+                    </div>
+                    <h3 style="margin-bottom: 8px;">{study.title}</h3>
+                    <p style="font-size: 0.92rem; font-weight: 600; color: var(--navy-800); margin-bottom: 8px;">
+                      {study.subtitle}
+                    </p>
+                    <p style="font-size: 0.92rem;">{study.description}</p>
+                  </div>
+                  <a href="/inspirasi-studi-kasus" class="news-card__read">
+                    Lihat Studi Kasus Lengkap &rarr;
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="cta-banner" style="margin-bottom: 56px;">
+          <div>
+            <h2>Tertarik Berkolaborasi pada {program.title}?</h2>
+            <p>Ajukan penjajakan kemitraan atau diskusi teknis bersama Tim Bidang Kolaborasi dan Unit Manajemen Investasi FWP.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            <a
+              href="/layanan-bisnis#ajukan-kemitraan"
+              class="btn btn-accent"
+              data-analytics-event="cta_click"
+              data-analytics-label={`program_bottom_cta:${program.id}`}
+            >
+              Ajukan Kemitraan Program Ini &rarr;
+            </a>
+            {program.isExternal && (
+              <a
+                href={program.ctaLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-outline-light"
+                data-analytics-event="outbound_click"
+                data-analytics-label={`program_bottom_external:${program.id}`}
+              >
+                {program.ctaText} &nearr;
+              </a>
+            )}
+            <a href="/program" class="btn btn-outline-light">
+              Semua Program
+            </a>
+          </div>
+        </div>
+
+        <div class="section-heading--left" style="margin-bottom: 20px;">
+          <h2 style="font-size: 1.5rem; margin-bottom: 4px;">Program Strategis FWP Lainnya</h2>
+          <p style="margin-bottom: 0;">Jelajahi pilar akselerasi wakaf produktif lainnya.</p>
+        </div>
+
+        <div class="grid-3">
+          {otherPrograms.map((other) => (
+            <article class="fwp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <span class="news-badge">{other.source}</span>
+                <h3 style="font-size: 1.15rem; margin-bottom: 8px;">{other.title}</h3>
+                <p style="font-size: 0.9rem; margin-bottom: 16px;">{other.description}</p>
+              </div>
+              <a href={`/program/${other.id}`} class="news-card__read">
+                Pelajari Detail &rarr;
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <script is:inline>
+      (() => {
+        document.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target.closest('[data-analytics-event]') : null;
+          if (!target) return;
+          const eventName = target.getAttribute('data-analytics-event');
+          const label = target.getAttribute('data-analytics-label') || '';
+          const rawHref = target.getAttribute('href') || '';
+          if (!eventName) return;
+
+          try {
+            const payload = JSON.stringify({
+              event: eventName,
+              pagePath: window.location.pathname,
+              targetHref: rawHref ? rawHref.split(/[?#]/)[0] : null,
+              label,
+            });
+            if (typeof navigator.sendBeacon === 'function') {
+              navigator.sendBeacon('/api/analytics/event', new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+            }
+          } catch {
+            // Non-blocking analytics
+          }
+        });
+      })();
+    </script>
+  </BaseLayout>
+) : (
+  <BaseLayout
+    title="Program Tidak Ditemukan (404)"
+    description="Program strategis yang Anda cari tidak tersedia di portal Forum Wakaf Produktif."
+    seo={{ robots: 'noindex, nofollow' }}
+  >
+    <section class="section">
+      <div class="container">
+        <div class="fwp-card" style="max-width: 640px; margin: 0 auto; text-align: center; padding: clamp(32px, 5vw, 52px);">
+          <div class="eyebrow-pill" style="margin-bottom: 14px;">404 &mdash; Program Tidak Ditemukan</div>
+          <h1>Program Tidak Tersedia</h1>
+          <p style="margin-bottom: 26px;">
+            Maaf, rincian program yang Anda akses tidak ditemukan. Silakan telusuri empat pilar
+            program strategis dan 14 inisiatif lapangan nazhir pada halaman Program.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+            <a href="/program" class="btn btn-primary btn-sm">Lihat Semua Program</a>
+            <a href="/layanan-bisnis#ajukan-kemitraan" class="btn btn-accent btn-sm">Ajukan Kemitraan</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </BaseLayout>
+)}
