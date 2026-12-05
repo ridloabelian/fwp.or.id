@@ -6,6 +6,7 @@ import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from 'emdash/ui';
 import { createPublicPageContext } from 'emdash/page';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import { aboutData } from '../data/about';
 
 interface BreadcrumbCrumb {
   name: string;
@@ -63,6 +64,45 @@ const resolvedImage = image.startsWith('http')
   ? image
   : `https://fwp.or.id${image.startsWith('/') ? image : `/${image}`}`;
 
+const rawCanonical = canonical?.trim();
+const resolvedCanonical = rawCanonical
+  ? rawCanonical.startsWith('http')
+    ? rawCanonical
+    : `https://fwp.or.id${rawCanonical.startsWith('/') ? rawCanonical : `/${rawCanonical}`}`
+  : `https://fwp.or.id${Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/$/, '')}`;
+
+const normalizedTelephone = `+62-${aboutData.contact.phone.replace(/^0/, '').replace(/\s+/g, '-')}`;
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': 'https://fwp.or.id/#organization',
+  name: 'Perkumpulan Forum Wakaf Produktif',
+  alternateName: 'Forum Wakaf Produktif',
+  url: 'https://fwp.or.id',
+  logo: 'https://fwp.or.id/logo.png',
+  sameAs: [`https://www.instagram.com/${aboutData.contact.instagram}`],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer support',
+    telephone: normalizedTelephone,
+    email: aboutData.contact.email,
+    areaServed: 'ID',
+    availableLanguage: ['Indonesian'],
+  },
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: aboutData.contact.address,
+    addressLocality: 'Jakarta Selatan',
+    postalCode: '12110',
+    addressCountry: 'ID',
+  },
+};
+const organizationJsonLdText = JSON.stringify(organizationJsonLd)
+  .replace(/</g, '\\u003c')
+  .replace(/>/g, '\\u003e')
+  .replace(/\u2028/g, '\\u2028')
+  .replace(/\u2029/g, '\\u2029');
+
 const page = createPublicPageContext({
   Astro,
   kind,
@@ -70,7 +110,7 @@ const page = createPublicPageContext({
   title: fullTitle,
   pageTitle: title,
   description,
-  canonical,
+  canonical: resolvedCanonical,
   image: resolvedImage,
   content: contentRef,
   seo,
@@ -98,9 +138,15 @@ const isAuthenticated = Boolean(Astro.locals.user);
     />
     <title>{fullTitle}</title>
     <EmDashHead page={page} />
+    <script type="application/ld+json" set:html={organizationJsonLdText}></script>
     <slot name="head" />
   </head>
   <body>
+    {!standalone && (
+      <a href="#main-content" class="skip-link">
+        Lewati ke konten utama
+      </a>
+    )}
     <EmDashBodyStart page={page} />
 
     {!standalone && <Navbar isAuthenticated={isAuthenticated} />}
@@ -126,9 +172,115 @@ const isAuthenticated = Boolean(Astro.locals.user);
         <a href="/_emdash/admin/content/posts" class="secondary-action">
           Daftar Artikel
         </a>
+        <a href="/admin/anggota" class="secondary-action">
+          Registry Anggota
+        </a>
       </aside>
     )}
 
     <EmDashBodyEnd page={page} />
+
+    <script is:inline>
+      (() => {
+        try {
+          if (typeof navigator === 'undefined' || typeof navigator.sendBeacon !== 'function') return;
+
+          const sendEvent = (event, target, label) => {
+            try {
+              const payload = {
+                event,
+                path: String(window.location.pathname || '/').slice(0, 160),
+                target: String(target || '').slice(0, 240),
+                label: String(label || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+              };
+              const body = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+              navigator.sendBeacon('/api/analytics/event', body);
+            } catch {
+              // Silent no-op
+            }
+          };
+
+          const cleanTarget = (href, parsedUrl) => {
+            if (!parsedUrl) return String(href || '').split('?')[0].split('#')[0];
+            if (parsedUrl.protocol === 'mailto:') return 'mailto';
+            if (parsedUrl.protocol === 'tel:') return 'tel';
+            if (parsedUrl.origin !== window.location.origin) {
+              return `${parsedUrl.origin}${parsedUrl.pathname}`;
+            }
+            return `${parsedUrl.pathname}${parsedUrl.hash || ''}`;
+          };
+
+          document.addEventListener(
+            'click',
+            (e) => {
+              try {
+                const targetEl = e.target;
+                if (!(targetEl instanceof Element)) return;
+
+                const anchor = targetEl.closest('a[href]');
+                const cta = targetEl.closest('a.btn, button.btn, [data-track]');
+
+                if (anchor instanceof HTMLAnchorElement) {
+                  let parsedUrl = null;
+                  try {
+                    parsedUrl = new URL(anchor.href, window.location.href);
+                  } catch {
+                    parsedUrl = null;
+                  }
+                  const label =
+                    anchor.getAttribute('data-track-label') ||
+                    anchor.getAttribute('aria-label') ||
+                    anchor.textContent ||
+                    '';
+
+                  if (
+                    parsedUrl &&
+                    (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
+                    parsedUrl.hostname &&
+                    parsedUrl.hostname !== window.location.hostname
+                  ) {
+                    sendEvent('outbound_click', `${parsedUrl.origin}${parsedUrl.pathname}`, label);
+                  }
+
+                  if (cta) {
+                    const ctaTarget =
+                      cta === anchor
+                        ? cleanTarget(anchor.getAttribute('href') || '', parsedUrl)
+                        : cta.getAttribute('data-track') ||
+                          cta.getAttribute('id') ||
+                          cta.tagName.toLowerCase();
+                    const ctaLabel =
+                      cta.getAttribute('data-track-label') ||
+                      cta.getAttribute('aria-label') ||
+                      cta.textContent ||
+                      label;
+                    sendEvent('cta_click', ctaTarget, ctaLabel);
+                  }
+                  return;
+                }
+
+                if (cta) {
+                  const ctaTarget =
+                    cta.getAttribute('data-track') ||
+                    cta.getAttribute('id') ||
+                    cta.tagName.toLowerCase();
+                  const label =
+                    cta.getAttribute('data-track-label') ||
+                    cta.getAttribute('aria-label') ||
+                    cta.textContent ||
+                    '';
+                  sendEvent('cta_click', ctaTarget, label);
+                }
+              } catch {
+                // Silent no-op
+              }
+            },
+            { passive: true },
+          );
+        } catch {
+          // Silent no-op
+        }
+      })();
+    </script>
   </body>
 </html>

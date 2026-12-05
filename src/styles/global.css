@@ -65,13 +65,43 @@ button {
   transition: var(--transition-normal);
 }
 
+:focus-visible {
+  outline: 3px solid var(--cyan-500);
+  outline-offset: 2px;
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
-  outline: none;
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--cyan-500);
+  outline-offset: 2px;
   box-shadow: var(--focus-ring);
+}
+
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 2000;
+  padding: 12px 20px;
+  border-radius: var(--radius-full);
+  background: var(--navy-950);
+  color: #ffffff;
+  border: 2px solid var(--green-400);
+  font-weight: 700;
+  font-size: 0.92rem;
+  box-shadow: var(--shadow-xl);
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 3px solid var(--cyan-500);
+  outline-offset: 2px;
 }
 
 [id] {
@@ -393,8 +423,9 @@ textarea:focus-visible {
   z-index: 1020;
 }
 
-.site-nav-item:hover .site-dropdown,
-.site-nav-item:focus-within .site-dropdown {
+.site-nav-item.is-open .site-dropdown,
+.site-nav-item:not(.is-closed):hover .site-dropdown,
+.site-nav-item:not(.is-closed):focus-within .site-dropdown {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -744,6 +775,14 @@ textarea:focus-visible {
   margin-top: 2px;
 }
 
+.stats-caption {
+  margin-top: 14px;
+  margin-bottom: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
 .waqf-trend {
   padding-top: 28px;
   display: grid;
@@ -848,6 +887,7 @@ textarea:focus-visible {
 .editorial-featured__media {
   position: relative;
   min-height: 300px;
+  aspect-ratio: 16 / 10;
   background: var(--surface-mist);
   overflow: hidden;
 }
@@ -1048,6 +1088,8 @@ textarea:focus-visible {
 
 .article-hero-img {
   width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 480px;
   border-radius: var(--radius-lg);
   overflow: hidden;
   margin-bottom: 32px;
@@ -1057,6 +1099,7 @@ textarea:focus-visible {
 
 .article-hero-img img {
   width: 100%;
+  height: 100%;
   max-height: 480px;
   object-fit: cover;
   display: block;
@@ -1820,7 +1863,15 @@ textarea:focus-visible {
   .stats-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .waqf-trend {
+  .stats-caption {
+  margin-top: 14px;
+  margin-bottom: 0;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.waqf-trend {
     grid-template-columns: 1fr;
   }
 }
@@ -1909,6 +1960,9 @@ textarea:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   *,
   *::before,
   *::after {

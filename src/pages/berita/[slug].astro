@@ -113,7 +113,14 @@ function classifyLegacyParagraph(paragraph: string): 'blockquote' | 'heading' | 
                 priority={true}
               />
             ) : (
-              <img src={article.imageUrl} alt={article.title} loading="eager" />
+              <img
+                src={article.imageUrl}
+                alt={article.title}
+                width="1280"
+                height="720"
+                loading="eager"
+                fetchpriority="high"
+              />
             )}
           </div>
 
@@ -144,7 +151,14 @@ function classifyLegacyParagraph(paragraph: string): 'blockquote' | 'heading' | 
                 {article.galleryImages.map((photo) => (
                   <figure class="doc-photo-card">
                     <div class="doc-photo-card__media">
-                      <img src={photo.src} alt={photo.alt} loading="lazy" />
+                      <img
+                        src={photo.src}
+                        alt={photo.alt}
+                        width="800"
+                        height="500"
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </div>
                     {photo.caption && <figcaption>{photo.caption}</figcaption>}
                   </figure>
@@ -230,7 +244,14 @@ function classifyLegacyParagraph(paragraph: string): 'blockquote' | 'heading' | 
               {relatedArticles.map((item) => (
                 <a href={`/berita/${item.slug}`} class="news-card">
                   <div class="news-card__media">
-                    <img src={item.imageUrl} alt={item.title} loading="lazy" />
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      width="800"
+                      height="500"
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </div>
                   <div class="news-card__body">
                     <span class="news-badge">{item.category.label}</span>
@@ -269,7 +290,7 @@ function classifyLegacyParagraph(paragraph: string): 'blockquote' | 'heading' | 
     </script>
   </BaseLayout>
 ) : (
-  <BaseLayout title="Artikel Tidak Ditemukan">
+  <BaseLayout title="Artikel Tidak Ditemukan" seo={{ robots: 'noindex, nofollow' }}>
     <section class="section">
       <div class="container">
         <div class="fwp-card" style="max-width: 620px; margin: 0 auto; text-align: center; padding: 48px 28px;">

@@ -36,6 +36,7 @@ function isPathActive(path: string): boolean {
                   type="button"
                   class={`site-nav-trigger ${childActive ? 'active' : ''}`}
                   aria-haspopup="true"
+                  aria-expanded="false"
                 >
                   <span>{link.label}</span>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -69,9 +70,14 @@ function isPathActive(path: string): boolean {
 
     <div class="site-nav-actions">
       {isAuthenticated && (
-        <a href="/admin" class="site-cms-pill" title="Buka CMS Redaksi EmDash">
-          CMS Redaksi
-        </a>
+        <>
+          <a href="/admin" class="site-cms-pill" title="Buka CMS Redaksi EmDash">
+            CMS Redaksi
+          </a>
+          <a href="/admin/anggota" class="site-cms-pill" title="Kelola Pengajuan &amp; Registry Anggota">
+            Registry Anggota
+          </a>
+        </>
       )}
       <a href="/daftar-anggota" class="btn btn-accent btn-sm">
         Daftar Anggota
@@ -140,9 +146,14 @@ function isPathActive(path: string): boolean {
       Daftar Anggota Lembaga
     </a>
     {isAuthenticated ? (
-      <a href="/admin" class="btn btn-outline" style="width:100%;">
-        Buka CMS Redaksi
-      </a>
+      <>
+        <a href="/admin" class="btn btn-outline" style="width:100%;">
+          Buka CMS Redaksi
+        </a>
+        <a href="/admin/anggota" class="btn btn-outline" style="width:100%;">
+          Registry Anggota
+        </a>
+      </>
     ) : (
       <a href="/admin" class="btn btn-outline" style="width:100%;">
         Portal Redaksi (Pengurus)
@@ -179,8 +190,101 @@ function isPathActive(path: string): boolean {
     };
 
     toggle.addEventListener('click', () => setDrawer(!drawer.classList.contains('is-open')));
+
+    const navItems = Array.from(navbar.querySelectorAll('.site-nav-item'));
+    const closeDropdown = (item, dismiss = false) => {
+      const trigger = item.querySelector('.site-nav-trigger');
+      item.classList.remove('is-open');
+      if (dismiss) item.classList.add('is-closed');
+      if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    const closeAllDropdowns = (exceptItem = null) => {
+      navItems.forEach((item) => {
+        if (item !== exceptItem) {
+          item.classList.remove('is-closed');
+          closeDropdown(item, false);
+        }
+      });
+    };
+
+    const setDropdown = (item, open, focusFirst = false) => {
+      const trigger = item.querySelector('.site-nav-trigger');
+      const dropdown = item.querySelector('.site-dropdown');
+      if (!trigger || !dropdown) return;
+      if (open) {
+        closeAllDropdowns(item);
+        item.classList.remove('is-closed');
+        item.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        if (focusFirst) {
+          const firstLink = dropdown.querySelector('a');
+          if (firstLink) firstLink.focus();
+        }
+      } else {
+        closeDropdown(item, true);
+      }
+    };
+
+    navItems.forEach((item) => {
+      const trigger = item.querySelector('.site-nav-trigger');
+      const dropdown = item.querySelector('.site-dropdown');
+      if (!trigger || !dropdown) return;
+
+      let lastKeyToggleAt = 0;
+
+      trigger.addEventListener('click', () => {
+        if (Date.now() - lastKeyToggleAt < 120) return;
+        const nextOpen = !item.classList.contains('is-open');
+        setDropdown(item, nextOpen);
+      });
+
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          lastKeyToggleAt = Date.now();
+          const nextOpen = !item.classList.contains('is-open');
+          setDropdown(item, nextOpen);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setDropdown(item, true, true);
+        }
+      });
+
+      item.addEventListener('mouseleave', () => {
+        item.classList.remove('is-closed');
+      });
+
+      item.addEventListener('focusout', (e) => {
+        const nextTarget = e.relatedTarget;
+        if (!nextTarget || !item.contains(nextTarget)) {
+          item.classList.remove('is-closed');
+          closeDropdown(item, false);
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!(e.target instanceof Element) || !e.target.closest('.site-nav-item')) {
+        closeAllDropdowns();
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') setDrawer(false);
+      if (e.key === 'Escape') {
+        setDrawer(false);
+        navItems.forEach((item) => {
+          const isOpenOrFocused = item.classList.contains('is-open') || item.matches(':focus-within');
+          if (isOpenOrFocused) {
+            const activeInside = item.contains(document.activeElement);
+            closeDropdown(item, true);
+            if (activeInside) {
+              const trigger = item.querySelector('.site-nav-trigger');
+              if (trigger) trigger.focus();
+            }
+          }
+        });
+      }
     });
 
     drawer.querySelectorAll('[data-mobile-accordion]').forEach((btn) => {

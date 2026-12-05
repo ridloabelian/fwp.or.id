@@ -53,12 +53,22 @@ const LEADERSHIP_PHOTOS: Record<string, string> = {
 const statVariants = ['', 'stat-metric--cyan', 'stat-metric--navy', 'stat-metric--gold'];
 
 const featuredNazhir = members.slice(0, 8);
+
+function toMemberSlug(name: unknown): string {
+  return String(name || '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 ---
 
 <BaseLayout
   title="Forum Wakaf Produktif — Katalisator Wakaf Produktif Nasional"
   description="Portal resmi Forum Wakaf Produktif (FWP). Menggerakkan kolaborasi 49 lembaga nazhir wakaf uang, mitra strategis, dan inovasi aset produktif menuju Indonesia Emas 2045."
   image="/og-image.jpg"
+  breadcrumbs={[]}
 >
   <!-- 1. Executive Hero -->
   <section class="home-hero">
@@ -122,7 +132,7 @@ const featuredNazhir = members.slice(0, 8);
   </section>
 
   <!-- 2. National Waqf Data & Trend Panel -->
-  <section class="stats-shell">
+  <section class="stats-shell" aria-label="Data dan tren wakaf nasional">
     <div class="container">
       <div class="stats-panel">
         <div class="stats-strip">
@@ -132,13 +142,15 @@ const featuredNazhir = members.slice(0, 8);
                 {formatHomeStatValue(stat)}
               </div>
               <div class="stat-metric__label">{stat.label}</div>
-              <div class="stat-metric__source">Sumber: {stat.source}</div>
+              <div class="stat-metric__source">
+                Sumber: {stat.source} ({stat.lastUpdated})
+              </div>
             </div>
           ))}
           <div class="stat-metric stat-metric--gold">
             <div class="stat-metric__value">{members.length}</div>
             <div class="stat-metric__label">Anggota Nazhir FWP</div>
-            <div class="stat-metric__source">Izin NWU BWI Terverifikasi</div>
+            <div class="stat-metric__source">Izin NWU BWI Terverifikasi (Direktori FWP)</div>
           </div>
         </div>
 
@@ -153,24 +165,29 @@ const featuredNazhir = members.slice(0, 8);
             <p style="font-size: 0.94rem; margin-bottom: 14px;">
               Sinergi lembaga nazhir, instrumen CWLS, dan digitalisasi penghimpunan
               mendorong lonjakan aset produktif dari Rp 450 miliar (2020) hingga Rp 4,2
-              triliun pada fase akselerasi saat ini (dalam miliar rupiah).
+              triliun pada fase akselerasi tercatat (dalam miliar rupiah).
             </p>
             <a href="/transparansi" class="news-card__read">
               Pelajari Data &amp; Regulasi &rarr;
             </a>
           </div>
 
-          <div class="waqf-bars" role="img" aria-label="Grafik tren penghimpunan wakaf uang tahun 2020 hingga kini dalam miliar rupiah">
-            {normalizedChartData.map((point) => {
-              const barHeight = Math.max(18, Math.round((point.amount / maxChartAmount) * 124));
-              return (
-                <div class="waqf-bar-col">
-                  <span class="waqf-bar-val">{point.valueText}</span>
-                  <div class="waqf-bar-fill" style={`height: ${barHeight}px;`} />
-                  <span class="waqf-bar-lbl">{point.label}</span>
-                </div>
-              );
-            })}
+          <div>
+            <div class="waqf-bars" role="img" aria-label="Grafik tren penghimpunan wakaf uang tahun 2020 hingga 2024 dan fase akselerasi dalam miliar rupiah">
+              {normalizedChartData.map((point) => {
+                const barHeight = Math.max(18, Math.round((point.amount / maxChartAmount) * 124));
+                return (
+                  <div class="waqf-bar-col">
+                    <span class="waqf-bar-val">{point.valueText}</span>
+                    <div class="waqf-bar-fill" style={`height: ${barHeight}px;`} />
+                    <span class="waqf-bar-lbl">{point.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <p class="stats-caption">
+              Sumber: BWI &amp; Kemenag RI — Data acuan terpublikasi (periode 2020–2024 &amp; fase akselerasi, dalam miliar rupiah).
+            </p>
           </div>
         </div>
       </div>
@@ -276,7 +293,10 @@ const featuredNazhir = members.slice(0, 8);
             <img
               src={featuredArticle.imageUrl}
               alt={featuredArticle.title}
+              width="1200"
+              height="750"
               loading="lazy"
+              decoding="async"
             />
           </div>
           <div class="editorial-featured__body">
@@ -307,7 +327,14 @@ const featuredNazhir = members.slice(0, 8);
           {secondaryArticles.map((item) => (
             <a href={`/berita/${item.slug}`} class="news-card">
               <div class="news-card__media">
-                <img src={item.imageUrl} alt={item.title} loading="lazy" />
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  width="800"
+                  height="500"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div class="news-card__body">
                 <span class="news-badge">{item.category.label}</span>
@@ -384,7 +411,10 @@ const featuredNazhir = members.slice(0, 8);
                 <img
                   src={photo}
                   alt={leader.name}
+                  width="600"
+                  height="640"
                   loading="lazy"
+                  decoding="async"
                 />
               </div>
               <h3>{leader.name}</h3>
@@ -416,7 +446,11 @@ const featuredNazhir = members.slice(0, 8);
 
       <div class="grid-4" style="margin-bottom: 48px;">
         {featuredNazhir.map((nazhir) => (
-          <div class="fwp-card" style="padding: 18px;">
+          <a
+            href={`/pusat-nazhir/${toMemberSlug(nazhir.name)}`}
+            class="fwp-card"
+            style="padding: 18px; display: block;"
+          >
             <div style="font-size: 0.74rem; font-weight: 700; color: var(--green-700); margin-bottom: 6px;">
               STBPN {nazhir.stbpn}
             </div>
@@ -424,7 +458,7 @@ const featuredNazhir = members.slice(0, 8);
               {nazhir.name}
             </div>
             <div style="font-size: 0.78rem; color: var(--ink-muted);">{nazhir.region}</div>
-          </div>
+          </a>
         ))}
       </div>
 

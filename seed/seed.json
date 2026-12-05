@@ -10,6 +10,7 @@
   "settings": {
     "title": "Forum Wakaf Produktif",
     "tagline": "Kolaborasi Lembaga untuk Memperbesar Dampak Wakaf Produktif Indonesia",
+    "url": "https://fwp.or.id",
     "postsPerPage": 9,
     "dateFormat": "d MMMM yyyy",
     "timezone": "Asia/Jakarta"

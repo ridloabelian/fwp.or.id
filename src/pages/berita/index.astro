@@ -47,7 +47,7 @@ function categoryHref(slug: string): string {
   <section class="section">
     <div class="container">
       <div class="filter-bar">
-        <div class="filter-chips" role="navigation" aria-label="Filter kategori berita">
+        <nav class="filter-chips" aria-label="Filter kategori berita">
           <a
             href={categoryHref('semua')}
             class={`filter-chip ${selectedCategory === 'semua' ? 'is-active' : ''}`}
@@ -62,7 +62,7 @@ function categoryHref(slug: string): string {
               {cat.label} ({cat.count})
             </a>
           ))}
-        </div>
+        </nav>
 
         <form method="get" action="/berita" class="search-inline" role="search">
           {selectedCategory !== 'semua' && (
@@ -87,7 +87,10 @@ function categoryHref(slug: string): string {
             <img
               src={featuredArticle.imageUrl}
               alt={featuredArticle.title}
+              width="1200"
+              height="750"
               loading="eager"
+              fetchpriority="high"
             />
           </div>
           <div class="editorial-featured__body">
@@ -123,7 +126,14 @@ function categoryHref(slug: string): string {
           {gridArticles.map((item) => (
             <a href={`/berita/${item.slug}`} class="news-card">
               <div class="news-card__media">
-                <img src={item.imageUrl} alt={item.title} loading="lazy" />
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  width="800"
+                  height="500"
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div class="news-card__body">
                 <span class="news-badge">{item.category.label}</span>
