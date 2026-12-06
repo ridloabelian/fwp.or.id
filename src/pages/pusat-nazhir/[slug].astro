@@ -1,0 +1,397 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import {
+  getMemberBySlug,
+  getPublicMemberDirectory,
+  normalizeWebsiteUrl,
+} from '../../lib/memberRegistry';
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const member = await getMemberBySlug(slug);
+
+if (!member) {
+  Astro.response.status = 404;
+}
+
+const sameRegionMembers = member
+  ? (await getPublicMemberDirectory({ region: member.region })).members
+      .filter((item) => item.slug !== member.slug)
+      .slice(0, 4)
+  : [];
+
+const canonicalUrl = `https://fwp.or.id/pusat-nazhir/${member?.slug ?? slug}`;
+const websiteUrl = member?.website ? normalizeWebsiteUrl(member.website) : null;
+const isRegistryVerified = member?.source === 'registry' || member?.verificationStatus === 'verified';
+const breadcrumbJsonLd = member
+  ? JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Beranda', item: 'https://fwp.or.id/' },
+        { '@type': 'ListItem', position: 2, name: 'Pusat Nazhir', item: 'https://fwp.or.id/pusat-nazhir' },
+        { '@type': 'ListItem', position: 3, name: member.name, item: canonicalUrl },
+      ],
+    }).replace(/</g, '\\u003c')
+  : '';
+---
+
+{member ? (
+  <BaseLayout
+    title={`${member.name} — Profil Pusat Nazhir`}
+    description={`Profil lembaga ${member.name} (${member.yayasan})${member.stbpn ? `, STBPN ${member.stbpn}` : ''} di wilayah ${member.region}, bagian dari jejaring Pusat Nazhir Forum Wakaf Produktif.`}
+    canonical={canonicalUrl}
+    breadcrumbs={[
+      { name: 'Beranda', url: 'https://fwp.or.id/' },
+      { name: 'Pusat Nazhir', url: 'https://fwp.or.id/pusat-nazhir' },
+      { name: member.name, url: canonicalUrl },
+    ]}
+  >
+    <script is:inline slot="head" type="application/ld+json" set:html={breadcrumbJsonLd} />
+    <PageHero
+      eyebrow={isRegistryVerified ? 'Anggota Terverifikasi Registry FWP' : 'Direktori Resmi STBPN BWI'}
+      title={member.name}
+      description={`Badan Hukum / Lembaga Induk: ${member.yayasan}`}
+      breadcrumbs={[
+        { label: 'Pusat Nazhir', href: '/pusat-nazhir' },
+        { label: member.name },
+      ]}
+      compact={true}
+    >
+      <div class="member-hero-badges">
+        {member.stbpn && (
+          <span class="member-pill member-pill--green">
+            STBPN BWI: {member.stbpn}
+          </span>
+        )}
+        {member.memberNumber && (
+          <span class="member-pill member-pill--cyan">
+            No. Anggota: {member.memberNumber}
+          </span>
+        )}
+        {member.tierName && (
+          <span class="member-pill member-pill--light">
+            {member.tierName}
+          </span>
+        )}
+        <span class="member-pill member-pill--light">
+          Wilayah: {member.city ? `${member.city}, ${member.region}` : member.region}
+        </span>
+      </div>
+    </PageHero>
+
+    <section class="section">
+      <div class="container">
+        <div class="member-detail-grid">
+          <div class="member-detail-main">
+            <article class="fwp-card">
+              <div class="eyebrow-pill" style="margin-bottom: 12px;">Profil Kelembagaan</div>
+              <h2 style="font-size: 1.5rem; margin-bottom: 16px;">Identitas &amp; Status Verifikasi</h2>
+
+              <dl class="member-facts-grid">
+                <div class="member-fact-item">
+                  <dt>Nama Publik Lembaga</dt>
+                  <dd>{member.name}</dd>
+                </div>
+                <div class="member-fact-item">
+                  <dt>Badan Hukum / Yayasan</dt>
+                  <dd>{member.yayasan}</dd>
+                </div>
+                <div class="member-fact-item">
+                  <dt>Nomor STBPN (BWI)</dt>
+                  <dd>{member.stbpn || 'Mitra Non-STBPN'}</dd>
+                </div>
+                <div class="member-fact-item">
+                  <dt>Wilayah Kerja</dt>
+                  <dd>{member.city ? `${member.city}, ${member.region}` : member.region}</dd>
+                </div>
+                <div class="member-fact-item">
+                  <dt>Status Verifikasi</dt>
+                  <dd>
+                    {isRegistryVerified
+                      ? 'Terverifikasi Sekretariat FWP (Aktif)'
+                      : 'Tercatat dalam Direktori STBPN BWI–FWP'}
+                  </dd>
+                </div>
+                <div class="member-fact-item">
+                  <dt>Nomor &amp; Kategori Anggota</dt>
+                  <dd>
+                    {member.memberNumber
+                      ? `${member.memberNumber}${member.tierName ? ` (${member.tierName})` : ''}`
+                      : member.tierName || 'Dalam Rekonsiliasi Anggota Resmi'}
+                  </dd>
+                </div>
+                {websiteUrl && (
+                  <div class="member-fact-item">
+                    <dt>Website Resmi</dt>
+                    <dd>
+                      <a
+                        href={websiteUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="member-external-link"
+                      >
+                        {websiteUrl} &nearr;
+                      </a>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </article>
+
+            {member.relatedPrograms.length > 0 ? (
+              <div style="display: flex; flex-direction: column; gap: 20px;">
+                {member.relatedPrograms.map((prog) => {
+                  const progWebsite = prog.website ? normalizeWebsiteUrl(prog.website) : null;
+                  return (
+                    <article class="fwp-card">
+                      <div class="eyebrow-pill eyebrow-pill--cyan" style="margin-bottom: 12px;">
+                        Etalase Program Wakaf Produktif
+                      </div>
+                      <h2 style="font-size: 1.4rem; margin-bottom: 6px;">{prog.program}</h2>
+                      <p class="program-pic">Narahubung (PIC): {prog.pic}</p>
+                      <p style="font-size: 0.96rem; margin-bottom: 16px;">{prog.description}</p>
+
+                      <div class="program-highlight">
+                        <div style="font-weight: 800; color: var(--navy-900); margin-bottom: 4px;">
+                          Ringkasan Implementasi Program
+                        </div>
+                        <div style="color: var(--ink-secondary);">{prog.programDetail}</div>
+                      </div>
+
+                      <div class="program-contact" style="margin-top: 16px;">
+                        <p><strong>Kontak PIC:</strong> {prog.contact}</p>
+                        <p><strong>Rekening Resmi Wakaf:</strong> {prog.account}</p>
+                        {progWebsite && (
+                          <p>
+                            <strong>Website:</strong>{' '}
+                            <a
+                              href={progWebsite}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              class="member-external-link"
+                            >
+                              {prog.website} &nearr;
+                            </a>
+                          </p>
+                        )}
+                        {prog.socialMedia && <p><strong>Sosial Media:</strong> {prog.socialMedia}</p>}
+                        {prog.youtube && <p><strong>YouTube:</strong> {prog.youtube}</p>}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <article class="fwp-card">
+                <div class="eyebrow-pill eyebrow-pill--cyan" style="margin-bottom: 12px;">
+                  Informasi Program &amp; Pemutakhiran Profil
+                </div>
+                <h2 style="font-size: 1.35rem; margin-bottom: 10px;">
+                  Profil Program Produktif Lembaga
+                </h2>
+                <p style="font-size: 0.95rem; margin-bottom: 16px;">
+                  Lembaga ini tercatat dalam direktori nazhir wakaf uang berizin STBPN Badan Wakaf Indonesia yang terhubung dengan Forum Wakaf Produktif. Pengelola lembaga dapat mengajukan pemutakhiran profil program, rekening resmi wakaf, dan prospektus kemitraan melalui Sekretariat Nasional FWP.
+                </p>
+                <a href="/daftar-anggota" class="btn btn-outline btn-sm">
+                  Ajukan Pemutakhiran / Verifikasi Registry &rarr;
+                </a>
+              </article>
+            )}
+          </div>
+
+          <aside class="member-detail-aside">
+            <div class="fwp-card member-cta-card">
+              <div class="eyebrow-pill eyebrow-pill--dark" style="margin-bottom: 12px;">
+                Kemitraan &amp; Kolaborasi
+              </div>
+              <h3 style="color: #ffffff; font-size: 1.3rem; margin-bottom: 10px;">
+                Jalin Sinergi Bersama Lembaga Nazhir Ini
+              </h3>
+              <p style="color: rgba(255,255,255,0.84); font-size: 0.92rem; margin-bottom: 20px;">
+                Diskusikan skema co-funding prospektus, penyaluran CSR syariah, atau inkubasi aset produktif bersama jejaring Forum Wakaf Produktif.
+              </p>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <a href="/layanan-bisnis#ajukan-kemitraan" class="btn btn-accent" style="width: 100%;">
+                  Ajukan Kemitraan Lembaga &rarr;
+                </a>
+                <a href="/pusat-nazhir" class="btn btn-outline-light btn-sm" style="width: 100%;">
+                  &larr; Kembali ke Pusat Nazhir
+                </a>
+              </div>
+            </div>
+
+            {sameRegionMembers.length > 0 && (
+              <div class="fwp-card">
+                <h3 style="font-size: 1.1rem; margin-bottom: 12px;">
+                  Nazhir Lain di Wilayah {member.region}
+                </h3>
+                <ul class="member-related-list">
+                  {sameRegionMembers.map((other) => (
+                    <li>
+                      <a href={`/pusat-nazhir/${other.slug}`}>
+                        <span style="font-weight: 700; color: var(--navy-900);">{other.name}</span>
+                        <span style="font-size: 0.78rem; color: var(--ink-muted);">
+                          {other.stbpn ? `STBPN ${other.stbpn}` : other.region}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </aside>
+        </div>
+      </div>
+    </section>
+  </BaseLayout>
+) : (
+  <BaseLayout
+    title="Lembaga Nazhir Tidak Ditemukan"
+    description="Profil lembaga nazhir yang Anda cari tidak ditemukan dalam direktori Pusat Nazhir Forum Wakaf Produktif."
+    seo={{ robots: 'noindex, nofollow' }}
+  >
+    <section class="section">
+      <div class="container">
+        <div class="fwp-card" style="max-width: 620px; margin: 0 auto; text-align: center; padding: 48px 28px;">
+          <div class="eyebrow-pill" style="margin-bottom: 14px;">404 — Lembaga Tidak Ditemukan</div>
+          <h1>Profil Nazhir Tidak Tersedia</h1>
+          <p>
+            Maaf, data lembaga yang Anda cari tidak ditemukan atau belum disetujui untuk penayangan publik.
+            Anda dapat menelusuri daftar resmi seluruh nazhir anggota di halaman Pusat Nazhir.
+          </p>
+          <a href="/pusat-nazhir" class="btn btn-primary">Kembali ke Direktori Pusat Nazhir</a>
+        </div>
+      </div>
+    </section>
+  </BaseLayout>
+)}
+
+<style>
+  .member-hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+
+  .member-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .member-pill--green {
+    background: rgba(139, 197, 63, 0.18);
+    color: var(--green-400);
+    border: 1px solid rgba(164, 219, 90, 0.3);
+  }
+
+  .member-pill--cyan {
+    background: rgba(22, 174, 202, 0.2);
+    color: #b7f1fc;
+    border: 1px solid rgba(22, 174, 202, 0.35);
+  }
+
+  .member-pill--light {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .member-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.85fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .member-detail-main {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .member-detail-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .member-facts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin: 0;
+  }
+
+  .member-fact-item {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: var(--surface-canvas);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .member-fact-item dt {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .member-fact-item dd {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--navy-900);
+    overflow-wrap: anywhere;
+  }
+
+  .member-external-link {
+    color: var(--cyan-700);
+    text-decoration: underline;
+  }
+
+  .member-cta-card {
+    background: linear-gradient(150deg, var(--navy-900), var(--navy-800));
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .member-related-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .member-related-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-canvas);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .member-related-list a:hover {
+    border-color: var(--green-500);
+    background: var(--green-50);
+  }
+
+  @media (max-width: 900px) {
+    .member-detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -2,19 +2,24 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import NazhirDirectory from '../components/NazhirDirectory.jsx';
-import { members, programs } from '../data/about';
+import { programs } from '../data/about';
+import { getPublicMemberDirectory } from '../lib/memberRegistry';
+
+export const prerender = false;
+
+const { members: directoryMembers } = await getPublicMemberDirectory();
 ---
 
 <BaseLayout
-  title="Pusat Nazhir — Direktori 49 Nazhir Wakaf Uang Resmi"
-  description={`Direktori interaktif ${members.length} lembaga nazhir wakaf uang anggota Forum Wakaf Produktif beserta nomor STBPN resmi Badan Wakaf Indonesia dan program unggulan masing-masing lembaga.`}
+  title={`Pusat Nazhir — Direktori ${directoryMembers.length} Nazhir Wakaf Uang Resmi`}
+  description={`Direktori interaktif ${directoryMembers.length} lembaga nazhir wakaf uang anggota Forum Wakaf Produktif beserta nomor STBPN resmi Badan Wakaf Indonesia dan program unggulan masing-masing lembaga.`}
   breadcrumbs={[
     { name: 'Beranda', url: 'https://fwp.or.id/' },
     { name: 'Pusat Nazhir', url: 'https://fwp.or.id/pusat-nazhir' },
   ]}
 >
   <PageHero
-    eyebrow={`Jejaring ${members.length} Lembaga Terverifikasi`}
+    eyebrow={`Jejaring ${directoryMembers.length} Lembaga Terverifikasi`}
     title="Pusat Nazhir Wakaf Produktif"
     description="Telusuri daftar resmi lembaga pengelola wakaf uang (NWU) anggota FWP berdasarkan nama lembaga, yayasan induk, wilayah kerja, dan nomor STBPN Badan Wakaf Indonesia."
     breadcrumbs={[{ label: 'Pusat Nazhir' }]}
@@ -52,11 +57,11 @@ import { members, programs } from '../data/about';
 
       <div class="section-heading--left" style="margin-bottom: 24px;">
         <div class="eyebrow-pill">Direktori Anggota Resmi</div>
-        <h2>Pencarian {members.length} Lembaga Nazhir Anggota FWP</h2>
-        <p>Filter berdasarkan provinsi atau cari langsung berdasarkan nama nazhir, badan hukum yayasan, maupun nomor STBPN.</p>
+        <h2>Pencarian {directoryMembers.length} Lembaga Nazhir Anggota FWP</h2>
+        <p>Filter berdasarkan provinsi atau cari langsung berdasarkan nama nazhir, badan hukum yayasan, maupun nomor STBPN, lalu buka profil masing-masing lembaga.</p>
       </div>
 
-      <NazhirDirectory client:load />
+      <NazhirDirectory client:load initialMembers={directoryMembers} />
 
       <div id="program-nazhir" style="margin-top: 72px;">
         <div class="section-heading">

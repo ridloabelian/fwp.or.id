@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import MemberAdminPanel from '../../components/MemberAdminPanel.jsx';
+import {
+  getAuditLogs,
+  getStorageBackendStatus,
+  listApplications,
+  listOrganizations,
+  type AdminApplicationRecord,
+  type AdminOrganizationRecord,
+  type AuditLogRecord,
+  type StorageBackend,
+} from '../../lib/memberRegistry';
+
+export const prerender = false;
+
+const user = Astro.locals.user;
+if (!user || user.disabled) {
+  return Astro.redirect('/admin');
+}
+
+let applications: AdminApplicationRecord[] = [];
+let organizations: AdminOrganizationRecord[] = [];
+let logs: AuditLogRecord[] = [];
+let storageBackend: StorageBackend = 'none';
+
+try {
+  const [appsRes, orgsRes, logsRes, backend] = await Promise.all([
+    listApplications(),
+    listOrganizations(),
+    getAuditLogs(150),
+    getStorageBackendStatus(),
+  ]);
+  applications = appsRes.applications;
+  organizations = orgsRes.organizations;
+  logs = logsRes.logs;
+  storageBackend = backend;
+} catch {
+  // Handled cleanly in MemberAdminPanel with empty initial lists
+}
+---
+
+<BaseLayout
+  title="Admin Registry Keanggotaan FWP"
+  description="Portal verifikasi keanggotaan kelembagaan, persetujuan direktori publik, dan audit log Forum Wakaf Produktif."
+  seo={{ robots: 'noindex, nofollow' }}
+>
+  <PageHero
+    eyebrow="Sekretariat Nasional FWP"
+    title="Registry Keanggotaan &amp; Verifikasi"
+    description="Tinjau pengajuan anggota baru, terbitkan nomor anggota resmi FWP, kelola persetujuan tayang direktori publik, dan pantau audit log append-only."
+    breadcrumbs={[
+      { label: 'Admin CMS', href: '/_emdash/admin' },
+      { label: 'Registry Anggota' },
+    ]}
+    compact={true}
+  >
+    <div class="page-hero__actions">
+      <a href="/_emdash/admin" class="btn btn-outline-light btn-sm">
+        &larr; Kembali ke CMS Redaksi
+      </a>
+      <a href="/pusat-nazhir" class="btn btn-accent btn-sm">
+        Lihat Direktori Publik
+      </a>
+    </div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container">
+      <MemberAdminPanel
+        client:load
+        initialApplications={applications}
+        initialOrganizations={organizations}
+        initialLogs={logs}
+        initialBackend={storageBackend}
+        currentUser={{
+          email: user.email,
+          name: user.name ?? '',
+        }}
+      />
+    </div>
+  </section>
+</BaseLayout>
