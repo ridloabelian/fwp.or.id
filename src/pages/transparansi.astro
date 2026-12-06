@@ -247,37 +247,3 @@ const regionBreakdown = [...regionCountsMap.entries()]
     </div>
   </section>
 </BaseLayout>
-
-<script is:inline>
-  (() => {
-    document.addEventListener('click', (event) => {
-      const target = event.target instanceof Element ? event.target.closest('[data-analytics-event]') : null;
-      if (!target) return;
-      const eventName = target.getAttribute('data-analytics-event');
-      const label = target.getAttribute('data-analytics-label') || '';
-      const rawHref = target.getAttribute('href') || '';
-      if (!eventName) return;
-
-      let safeHref = null;
-      if (rawHref.startsWith('mailto:')) {
-        safeHref = 'mailto:redacted';
-      } else if (rawHref) {
-        safeHref = rawHref.split(/[?#]/)[0] || null;
-      }
-
-      try {
-        const payload = JSON.stringify({
-          event: eventName,
-          pagePath: window.location.pathname,
-          targetHref: safeHref,
-          label,
-        });
-        if (typeof navigator.sendBeacon === 'function') {
-          navigator.sendBeacon('/api/analytics/event', new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
-        }
-      } catch {
-        // Non-blocking analytics
-      }
-    });
-  })();
-</script>

@@ -348,6 +348,7 @@ export default function PartnershipInquiryForm({ defaultProject = '', defaultMod
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-primary btn-sm"
+              data-no-global-track="true"
               onClick={() =>
                 emitAnalytics(
                   'outbound_click',
@@ -427,6 +428,7 @@ export default function PartnershipInquiryForm({ defaultProject = '', defaultMod
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-primary btn-sm"
+            data-no-global-track="true"
             onClick={() =>
               emitAnalytics(
                 'outbound_click',

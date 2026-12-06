@@ -216,9 +216,10 @@ const isAuthenticated = Boolean(Astro.locals.user);
               try {
                 const targetEl = e.target;
                 if (!(targetEl instanceof Element)) return;
+                if (targetEl.closest('[data-no-global-track]')) return;
 
                 const anchor = targetEl.closest('a[href]');
-                const cta = targetEl.closest('a.btn, button.btn, [data-track]');
+                const cta = targetEl.closest('a.btn, button.btn, [data-track], [data-analytics-event]');
 
                 if (anchor instanceof HTMLAnchorElement) {
                   let parsedUrl = null;
@@ -228,21 +229,25 @@ const isAuthenticated = Boolean(Astro.locals.user);
                     parsedUrl = null;
                   }
                   const label =
+                    anchor.getAttribute('data-analytics-label') ||
                     anchor.getAttribute('data-track-label') ||
                     anchor.getAttribute('aria-label') ||
                     anchor.textContent ||
                     '';
 
-                  if (
+                  const isExternal = Boolean(
                     parsedUrl &&
-                    (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
-                    parsedUrl.hostname &&
-                    parsedUrl.hostname !== window.location.hostname
-                  ) {
+                      (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
+                      parsedUrl.hostname &&
+                      parsedUrl.hostname !== window.location.hostname,
+                  );
+
+                  if (isExternal && parsedUrl) {
                     sendEvent('outbound_click', `${parsedUrl.origin}${parsedUrl.pathname}`, label);
                   }
 
-                  if (cta) {
+                  const explicitEvent = cta ? cta.getAttribute('data-analytics-event') : null;
+                  if (cta && !(isExternal && explicitEvent === 'outbound_click')) {
                     const ctaTarget =
                       cta === anchor
                         ? cleanTarget(anchor.getAttribute('href') || '', parsedUrl)
@@ -250,6 +255,7 @@ const isAuthenticated = Boolean(Astro.locals.user);
                           cta.getAttribute('id') ||
                           cta.tagName.toLowerCase();
                     const ctaLabel =
+                      cta.getAttribute('data-analytics-label') ||
                       cta.getAttribute('data-track-label') ||
                       cta.getAttribute('aria-label') ||
                       cta.textContent ||
@@ -265,6 +271,7 @@ const isAuthenticated = Boolean(Astro.locals.user);
                     cta.getAttribute('id') ||
                     cta.tagName.toLowerCase();
                   const label =
+                    cta.getAttribute('data-analytics-label') ||
                     cta.getAttribute('data-track-label') ||
                     cta.getAttribute('aria-label') ||
                     cta.textContent ||
