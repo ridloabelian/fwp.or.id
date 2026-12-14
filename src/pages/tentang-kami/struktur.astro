@@ -15,7 +15,7 @@ const pengurusPendukung = aboutData.leadership.members.filter((m) => m.position 
 
 <BaseLayout
   title="Struktur Organisasi Periode 2024–2027"
-  description="Susunan pengurus inti dan empat bidang strategis Forum Wakaf Produktif periode 2024–2027."
+  description="Susunan Pengurus Harian Forum Wakaf Produktif periode 2024–2027 meliputi Pengurus Inti, Wakil Pengurus Harian, Empat Kepala Bidang, dan Direktur Unit Manajemen Investasi."
   breadcrumbs={[
     { name: 'Beranda', url: 'https://fwp.or.id/' },
     { name: 'Tentang Kami', url: 'https://fwp.or.id/tentang-kami' },
@@ -35,6 +35,10 @@ const pengurusPendukung = aboutData.leadership.members.filter((m) => m.position 
 
   <section class="section">
     <div class="container">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <div class="eyebrow-pill" style="margin-bottom: 0;">Pengurus Inti (Akta Perkumpulan)</div>
+      </div>
+
       <!-- Top Ketua Node -->
       {ketua && (
         <div style="display: flex; justify-content: center; margin-bottom: 24px;">
@@ -51,7 +55,7 @@ const pengurusPendukung = aboutData.leadership.members.filter((m) => m.position 
       )}
 
       <!-- Sekretaris & Bendahara -->
-      <div class="grid-2" style="max-width: 700px; margin: 0 auto 60px;">
+      <div class="grid-2" style="max-width: 700px; margin: 0 auto 24px;">
         {pengurusPendukung.map((member) => {
           const photo = PHOTOS[member.position] ?? '/team/alla-card.jpg';
           const photoClass =
@@ -72,6 +76,29 @@ const pengurusPendukung = aboutData.leadership.members.filter((m) => m.position 
         })}
       </div>
 
+      <!-- Wakil Sekretaris & Wakil Bendahara -->
+      <div class="structure-deputies-grid">
+        {aboutData.leadership.deputies.map((deputy) => (
+          <div class="fwp-card structure-deputy-card">
+            {deputy.image ? (
+              <div class="structure-deputy-avatar">
+                <img src={deputy.image} alt={deputy.name} loading="lazy" />
+              </div>
+            ) : (
+              <div class="structure-deputy-avatar structure-avatar-fallback" aria-hidden="true">
+                {deputy.initials}
+              </div>
+            )}
+            <div>
+              <div style="font-size: 0.76rem; font-weight: 800; color: var(--navy-700); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;">
+                {deputy.position}
+              </div>
+              <h3 style="font-size: 1.06rem; margin-bottom: 0;">{deputy.name}</h3>
+            </div>
+          </div>
+        ))}
+      </div>
+
       <!-- 4 Bidang Operasional -->
       <div class="section-heading">
         <div class="eyebrow-pill">Pelaksana Program</div>
@@ -86,7 +113,52 @@ const pengurusPendukung = aboutData.leadership.members.filter((m) => m.position 
               Bidang 0{idx + 1}
             </div>
             <h3 style="font-size: 1.15rem; margin-bottom: 8px;">{division.name}</h3>
+            <div class="division-head">
+              {division.image ? (
+                <div class="division-head__avatar">
+                  <img src={division.image} alt={division.head} loading="lazy" />
+                </div>
+              ) : (
+                <div class="division-head__avatar structure-avatar-fallback" aria-hidden="true">
+                  {division.initials}
+                </div>
+              )}
+              <div>
+                <div class="division-head__role">{division.headRole}</div>
+                <div class="division-head__name">{division.head}</div>
+              </div>
+            </div>
             <p>{division.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- Unit Khusus: Unit Manajemen Investasi -->
+      <div class="section-heading" style="margin-top: 56px;">
+        <div class="eyebrow-pill eyebrow-pill--cyan">Unit Khusus FWP</div>
+        <h2>Unit Manajemen Investasi (UMI)</h2>
+        <p>Pelaksana strategi investasi produktif dan pengembangan portofolio aset wakaf nasional.</p>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        {aboutData.leadership.specialUnits.map((unit) => (
+          <div class="fwp-card umi-card">
+            {unit.image ? (
+              <div class="umi-card__avatar">
+                <img src={unit.image} alt={unit.name} loading="lazy" />
+              </div>
+            ) : (
+              <div class="umi-card__avatar structure-avatar-fallback" aria-hidden="true">
+                {unit.initials}
+              </div>
+            )}
+            <div>
+              <div style="font-size: 0.78rem; font-weight: 800; color: var(--cyan-700); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px;">
+                {unit.position}
+              </div>
+              <h3 style="font-size: 1.24rem; margin-bottom: 8px;">{unit.name}</h3>
+              <p style="margin-bottom: 0; font-size: 0.95rem;">{unit.description}</p>
+            </div>
           </div>
         ))}
       </div>

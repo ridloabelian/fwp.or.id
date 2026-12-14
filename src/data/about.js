@@ -35,8 +35,8 @@ Dibentuk sejak 2018 oleh Badan Wakaf Indonesia bersama lembaga Nazhir Wakaf dan 
     ],
   },
   leadership: {
-    title: 'Pengurus Periode 2024-2027',
-    note: 'Struktur Kelengkapan Organisasi masih dalam proses penyusunan untuk setiap bidang.',
+    title: 'Pengurus Harian Periode 2024–2027',
+    note: 'Susunan Pengurus Harian Forum Wakaf Produktif periode 2024–2027 mencakup Pengurus Inti sesuai akta perkumpulan, Wakil Pengurus Harian, Empat Kepala Bidang, serta Direktur Unit Manajemen Investasi.',
     members: [
       {
         position: 'Ketua',
@@ -54,22 +54,62 @@ Dibentuk sejak 2018 oleh Badan Wakaf Indonesia bersama lembaga Nazhir Wakaf dan 
         image: '/team/herri-card.jpg',
       },
     ],
+    deputies: [
+      {
+        position: 'Wakil Sekretaris',
+        name: 'Rama Wijaya',
+        initials: 'RW',
+        image: '',
+      },
+      {
+        position: 'Wakil Bendahara',
+        name: 'Ika Sri Wahyuni, S.P., M.E.',
+        initials: 'IW',
+        image: '',
+      },
+    ],
     divisions: [
       {
-        name: 'Bidang Riset, Inovasi dan Peningkatan Kapasitas',
+        name: 'Bidang Riset, Inovasi, dan Pengembangan Kapasitas',
+        headRole: 'Kepala Bidang',
+        head: 'Dr. Deni Lubis, S.Ag., M.A.',
+        initials: 'DL',
+        image: '/speakers/deni.png',
         description: 'Mengembangkan penelitian dan inovasi untuk meningkatkan efisiensi pengelolaan wakaf produktif. Mengumpulkan data, menganalisis tren, dan menyediakan laporan untuk mendukung keputusan strategis.',
       },
       {
-        name: 'Bidang Kolaborasi dan Kerjasama Eksternal',
+        name: 'Bidang Advokasi',
+        headRole: 'Kepala Bidang',
+        head: 'Dr. drh. Rahmat Hidayat, S.KH, M.Si, M.H.',
+        initials: 'RH',
+        image: '/speakers/rahmat.png',
+        description: 'Memperjuangkan hak dan kepentingan wakaf produktif melalui strategi advokasi dan jaringan pemangku kepentingan. Berperan dalam mempengaruhi kebijakan publik yang mendukung pengembangan wakaf.',
+      },
+      {
+        name: 'Bidang Kerjasama Eksternal',
+        headRole: 'Kepala Bidang',
+        head: 'Rendi Septian Nugraha, MBA.',
+        initials: 'RN',
+        image: '',
         description: 'Membangun kemitraan untuk memperkuat dampak wakaf produktif di dalam dan luar negeri. Mengkoordinasikan proyek kolaboratif dan memastikan kontribusi efektif semua pihak.',
       },
       {
         name: 'Bidang Pengembangan Wilayah',
+        headRole: 'Kepala Bidang',
+        head: 'Ryan Faisal',
+        initials: 'RF',
+        image: '',
         description: 'Memperluas struktur kepengurusan Forum Wakaf Produktif di daerah untuk mengoptimalkan potensi wakaf lokal. Membentuk dan mengembangkan kepengurusan regional secara efektif.',
       },
+    ],
+    specialUnits: [
       {
-        name: 'Bidang Advokasi',
-        description: 'Memperjuangkan hak dan kepentingan wakaf produktif melalui strategi advokasi dan jaringan pemangku kepentingan. Berperan dalam mempengaruhi kebijakan publik yang mendukung pengembangan wakaf.',
+        unit: 'Unit Manajemen Investasi (UMI)',
+        position: 'Direktur Unit Manajemen Investasi',
+        name: 'Ali Bastoni',
+        initials: 'AB',
+        image: '/speakers/ali-bastoni.png',
+        description: 'Mengelola strategi pengembangan dan investasi aset wakaf produktif secara profesional, terukur, serta selaras dengan prinsip syariah dan tata kelola nazhir nasional.',
       },
     ],
   },
